@@ -13,10 +13,13 @@ exactly 0.0.1 above the previous one.
   double SIGINT in a real pseudo-terminal under BSD `script(1)`, with
   the terminal mode and screen checked after each; it runs on FreeBSD
   and on the macOS CI runners.
-- The terminal guard's real pseudo-terminal test runs on macOS and
-  FreeBSD too: the test helper opens its pseudo-terminal with the POSIX
-  calls (`posix_openpt`, `grantpt`, `unlockpt`, `ptsname`) instead of
-  Linux's ioctls.
+- The terminal guard's real pseudo-terminal test runs on FreeBSD too:
+  the test helper opens its pseudo-terminal with the POSIX calls
+  (`posix_openpt`, `grantpt`, `unlockpt`, `ptsname`) instead of Linux's
+  ioctls. Not yet on macOS, where it hung in CI; `scripts/bsd-smoke.sh`
+  tests a real terminal there.
+- Every CI job has a time limit, and a new push to a pull request
+  cancels its older run, so a hung job can't hold runners for hours.
 - `tea::task(work)`, a free function beside `tea::tick`, `tea::batch`
   and the others, the same as `Cmd::task(work)` (which stays). Go has no
   `tea.Task`: a Go command is any `func() tea.Msg`, and

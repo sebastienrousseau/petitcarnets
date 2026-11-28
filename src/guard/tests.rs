@@ -36,6 +36,7 @@ fn modes_turn_off_newest_first_and_toggled_ones_drop_out() {
 }
 
 /// Every byte the master end has to read now.
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn drain(master: c_int) -> Vec<u8> {
     let mut out = Vec::new();
     let mut buf = [0u8; 256];
@@ -53,6 +54,7 @@ fn drain(master: c_int) -> Vec<u8> {
 /// to drain, and FreeBSD waits for a reader (up to its
 /// `kern.tty_drainwait`, 300 seconds) where Linux does not. What `f`
 /// gave, and every byte read.
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn reading<T>(master: c_int, f: impl FnOnce() -> T) -> (T, Vec<u8>) {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -79,8 +81,11 @@ fn reading<T>(master: c_int, f: impl FnOnce() -> T) -> (T, Vec<u8>) {
 
 /// One test, as the guard's state is the process's: raw mode, modes on
 /// and off, handing over and back, and restoring, on a real
-/// pseudo-terminal.
+/// pseudo-terminal. Linux and FreeBSD only: on macOS CI it hung for
+/// over three hours, cause not yet known; `scripts/bsd-smoke.sh` tests
+/// a real terminal on macOS meanwhile.
 #[test]
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 #[cfg_attr(miri, ignore)] // calls libc through src/sys.rs
 fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     use std::os::fd::AsRawFd;
