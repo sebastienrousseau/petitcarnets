@@ -5,6 +5,20 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.9] - Unreleased
 
+### Added
+
+- A semver gate in CI (`scripts/semver-gate.sh`): `cargo semver-checks`
+  compares the public API with the last release under patch rules, and a
+  breaking change passes only when this changelog declares it with a
+  `- Breaking:` entry. (Every 0.0.x bump is major to Cargo, so the plain
+  check would pass anything.) It finds, for instance, that 0.0.8 made the
+  list, table, textarea and viewport models no longer `UnwindSafe`, which
+  0.0.8's notes did not say.
+- SLSA build provenance: the release workflow packages the crate again,
+  checks it matches crates.io's checksum byte for byte, and attests it.
+  Check a download with `gh attestation verify petitcarnets-<version>.crate
+  --repo sebastienrousseau/petitcarnets`.
+
 ## [0.0.8] - 2026-11-28
 
 ### Added
