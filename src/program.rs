@@ -9,6 +9,7 @@
 //! result, timer or held back frame, with no periodic wakeups.
 
 mod run;
+mod sender;
 mod session;
 
 use crate::Model;
@@ -21,6 +22,7 @@ use crate::msg::{Error, Msg};
 use crate::renderer::Renderer;
 use crate::style::{WidthMethod, set_width_method};
 use run::{Frames, Loop, Settings};
+pub use sender::Sender;
 pub(crate) use session::Session;
 use std::fmt;
 use std::sync::mpsc::{self, Receiver};
@@ -76,41 +78,6 @@ impl<M: Model> fmt::Debug for Program<M> {
     }
 }
 
-/// Sends messages to a program from other threads: Bubble Tea's
-/// `Program.Send`, `Quit` and `Kill`. Sending to a program that has
-/// stopped does nothing.
-pub struct Sender<M>(mpsc::Sender<Event<M>>);
-
-impl<M> Clone for Sender<M> {
-    fn clone(&self) -> Self {
-        Self(self.0.clone())
-    }
-}
-
-impl<M> fmt::Debug for Sender<M> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Sender(..)")
-    }
-}
-
-impl<M> Sender<M> {
-    /// Delivers `msg` to the model as [`Msg::App`].
-    pub fn send(&self, msg: M) {
-        let _ = self.0.send(Event::Send(msg));
-    }
-
-    /// Stops the program as [`quit`](crate::quit) does.
-    pub fn quit(&self) {
-        let _ = self.0.send(Event::Quit);
-    }
-
-    /// Stops the program at once, without a final frame;
-    /// [`Program::run`] returns [`Error::Killed`].
-    pub fn kill(&self) {
-        let _ = self.0.send(Event::Kill);
-    }
-}
-
 /// How the loop ended.
 #[derive(Debug)]
 pub(crate) enum End {
@@ -135,6 +102,27 @@ impl End {
 
 impl<M: Model> Program<M> {
     /// A program for `model`. Bubble Tea's `tea.NewProgram`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    ///
+    /// struct Hello;
+    ///
+    /// impl tea::Model for Hello {
+    ///     type Msg = ();
+    ///     fn update(&mut self, _: tea::Msg<()>) -> tea::Cmd<()> {
+    ///         tea::quit()
+    ///     }
+    ///     fn view(&self) -> tea::View {
+    ///         "hello".into()
+    ///     }
+    /// }
+    ///
+    /// let program = tea::Program::new(Hello);
+    /// let test = tea::testing::TestProgram::with_terminal(program, tea::testing::TestTerminal::new(10, 1));
+    /// assert!(test.is_finished());
+    /// ```
+    #[must_use]
     pub fn new(model: M) -> Self {
         let (events, inbox) = mpsc::channel();
         Self {
@@ -194,15 +182,68 @@ impl<M: Model> Program<M> {
         self
     }
 
-    /// Delivers Ctrl-Z to the model as the key `"ctrl+z"` instead of
-    /// suspending the program. By default, Ctrl-Z suspends, as it does in
-    /// a shell (Bubble Tea leaves it to each program, its pull request #500);
-    /// [`suspend`](crate::suspend) still suspends, and so does a
-    /// `SIGTSTP` sent from outside.
+    /// Ctrl-Z suspends the program when `on` (the default), as it does
+    /// in a shell (Bubble Tea leaves it to each program, its pull request
+    /// #500); with `false` it is delivered to the model as the key
+    /// `"ctrl+z"` instead. [`suspend`](crate::suspend) suspends either
+    /// way, and so does a `SIGTSTP` sent from outside.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::testing::{TestProgram, TestTerminal};
+    ///
+    /// struct Keys(Vec<String>);
+    ///
+    /// impl tea::Model for Keys {
+    ///     type Msg = ();
+    ///     fn update(&mut self, msg: tea::Msg<()>) -> tea::Cmd<()> {
+    ///         if let tea::Msg::KeyPress(k) = msg {
+    ///             self.0.push(k.to_string());
+    ///         }
+    ///         tea::Cmd::none()
+    ///     }
+    ///     fn view(&self) -> tea::View {
+    ///         "keys".into()
+    ///     }
+    /// }
+    ///
+    /// let program = tea::Program::new(Keys(Vec::new())).with_suspend(false);
+    /// let mut test = TestProgram::with_terminal(program, TestTerminal::new(10, 1));
+    /// test.press(tea::Key::ctrl('z'));
+    /// assert_eq!(test.model().0, ["ctrl+z"]);
+    /// ```
     #[must_use]
-    pub const fn without_suspend(mut self) -> Self {
-        self.suspend_key = false;
+    pub const fn with_suspend(mut self, on: bool) -> Self {
+        self.suspend_key = on;
         self
+    }
+
+    /// Delivers Ctrl-Z to the model instead of suspending: the same as
+    /// [`with_suspend(false)`](Program::with_suspend), kept for one
+    /// release.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    ///
+    /// struct Idle;
+    ///
+    /// impl tea::Model for Idle {
+    ///     type Msg = ();
+    ///     fn update(&mut self, _: tea::Msg<()>) -> tea::Cmd<()> {
+    ///         tea::Cmd::none()
+    ///     }
+    ///     fn view(&self) -> tea::View {
+    ///         "idle".into()
+    ///     }
+    /// }
+    ///
+    /// let program = tea::Program::new(Idle).without_suspend();
+    /// assert_eq!(format!("{program:?}"), "Program { .. }");
+    /// ```
+    #[must_use]
+    #[deprecated(since = "0.0.9", note = "use with_suspend(false)")]
+    pub const fn without_suspend(self) -> Self {
+        self.with_suspend(false)
     }
 
     /// Prints frames as plain lines (`on`), for screen readers and

@@ -39,8 +39,10 @@ impl tea::Model for Toggle {
         } else {
             " inline mode "
         };
-        let keyword = Style::new().fg(Color::Palette(204)).bg(Color::Palette(235));
-        let help = Style::new().fg(Color::Palette(241));
+        let keyword = Style::new()
+            .foreground(Color::Palette(204))
+            .background(Color::Palette(235));
+        let help = Style::new().foreground(Color::Palette(241));
         let content = format!(
             "\n\n  You're in {}\n\n\n{}",
             keyword.paint(mode),

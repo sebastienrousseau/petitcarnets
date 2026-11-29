@@ -107,6 +107,7 @@ impl BitOrAssign for KeyMod {
 /// assert_eq!(shifted.keystroke(), "shift+a");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Key {
     /// The text the key types; empty for keys that type nothing, such as
     /// arrows or most keys held with Ctrl or Alt.
@@ -198,9 +199,81 @@ impl Key {
     }
 
     /// The same key with `mods` held.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{Key, KeyCode, KeyMod};
+    ///
+    /// assert!(Key::new(KeyCode::Up).with_mods(KeyMod::ALT) == "alt+up");
+    /// ```
     #[must_use]
     pub const fn with_mods(mut self, mods: KeyMod) -> Self {
         self.mods = mods;
+        self
+    }
+
+    /// The same key typing `text`; empty for a key that types nothing.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{Key, KeyCode};
+    ///
+    /// let key = Key::new(KeyCode::Extended).with_text("👍🏽");
+    /// assert_eq!(key.text, "👍🏽");
+    /// assert!(key == "👍🏽");
+    /// ```
+    #[must_use]
+    pub fn with_text(mut self, text: impl Into<String>) -> Self {
+        self.text = text.into();
+        self
+    }
+
+    /// The same key with this shifted key (kitty's alternate keys).
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{Key, KeyCode};
+    ///
+    /// let key = Key::new(KeyCode::Char('a')).with_shifted_code(KeyCode::Char('A'));
+    /// assert_eq!(key.shifted_code, Some(KeyCode::Char('A')));
+    /// ```
+    #[must_use]
+    pub const fn with_shifted_code(mut self, code: KeyCode) -> Self {
+        self.shifted_code = Some(code);
+        self
+    }
+
+    /// The same key with this key at its place on a US PC-101 layout
+    /// (kitty's alternate keys); it is what the key prints as when it
+    /// types nothing.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{Key, KeyCode, KeyMod};
+    ///
+    /// // Ctrl and the key where `c` is on a US layout, on a Cyrillic one.
+    /// let key = Key::ctrl('с').with_base_code(KeyCode::Char('c'));
+    /// assert!(key == "ctrl+c");
+    /// assert_eq!(key.mods, KeyMod::CTRL);
+    /// ```
+    #[must_use]
+    pub const fn with_base_code(mut self, code: KeyCode) -> Self {
+        self.base_code = Some(code);
+        self
+    }
+
+    /// The same key, held down and repeating (`true`) or not.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::Key;
+    ///
+    /// assert!(Key::char('x').with_repeat(true).is_repeat);
+    /// assert!(!Key::char('x').is_repeat);
+    /// ```
+    #[must_use]
+    pub const fn with_repeat(mut self, on: bool) -> Self {
+        self.is_repeat = on;
         self
     }
 

@@ -9,7 +9,7 @@ changed in place instead of returned, and options are methods instead
 of functional arguments.
 
 The names below are those of `charm.land/bubbletea/v2` v2.1.1, of
-teatest v2 and of Bubbles v2.2.2, against petitcarnets 0.0.7. Import the
+teatest v2 and of Bubbles v2.2.2, against petitcarnets 0.0.9. Import the
 crate as `tea` and the code reads like its Go original:
 
 ```rust
@@ -303,7 +303,7 @@ instead.
 | `NewProgram(m, opts...)` | `tea::Program::new(m)`, then builder methods |
 | `ProgramOption` | not ported: options are methods on `Program` |
 | `(*Program).Run()` | `program.run()`, returning `Result<M, Error>`; `run_with(backend)` for another `Backend` |
-| `(*Program).Send(msg)` | `program.sender().send(msg)`: `Sender<A>` sends your own messages, from any thread |
+| `(*Program).Send(msg)` | `program.sender().send(msg)`: `Sender<A>` sends your own messages, from any thread; it never blocks, and returns `false` once the program has stopped (the message is dropped) |
 | `(*Program).Quit()` | `sender.quit()` |
 | `(*Program).Kill()` | `sender.kill()`; `run` returns `Error::Killed` |
 | `(*Program).Wait()` | not ported: `run` blocks its caller; run it on a thread and join it |
@@ -335,7 +335,7 @@ instead.
 | `WithoutRenderer()` | not ported; `.with_accessible(true)` prints frames as plain lines |
 | `WithoutSignalHandler()` | not ported: `SIGINT`, `SIGTERM`, `SIGTSTP`, `SIGCONT` and `SIGWINCH` are always handled |
 | `WithoutSignals()` | not ported, as `WithoutSignalHandler` |
-| (none) | `.without_suspend()`: Ctrl-Z arrives as a key instead of suspending |
+| (none) | `.with_suspend(false)`: Ctrl-Z arrives as a key instead of suspending (`.with_suspend(true)`, the default, suspends); `.without_suspend()` before 0.0.9, kept, deprecated, for one release |
 | (none) | `.with_accessible(on)`: plain-line output for screen readers |
 
 ### Commands
@@ -356,8 +356,8 @@ instead.
 | `Println(args...)` | `tea::println(s)` |
 | `Printf(template, args...)` | `tea::printf!(template, args...)`, a macro |
 | `Raw(r)`, `RawMsg` | `tea::raw(bytes)` |
-| `Exec(c, fn)` | `tea::exec_command(c, f)` |
-| `ExecProcess(cmd, fn)` | `tea::exec(std::process::Command, f)`; `f` gets `io::Result<ExitStatus>` |
+| `Exec(c, fn)` | `tea::exec_command(c, f)`, for any `tea::ExecCommand` |
+| `ExecProcess(cmd, fn)` | `tea::exec(std::process::Command, f)`; `f` gets `io::Result<ExitStatus>`. Note the names: Go's `ExecProcess` is `tea::exec`, and Go's `Exec` is `tea::exec_command`, after the trait it takes |
 | `ExecCommand` (interface) | `tea::ExecCommand` (trait); only `run`: the command inherits the process's standard streams |
 | `ExecCallback` | not ported as a type: any `FnOnce(io::Result<..>) -> A` closure |
 | `RequestWindowSize()` | `tea::request_window_size()` |
@@ -430,7 +430,7 @@ instead.
 | `Key.IsRepeat` | `key.is_repeat` |
 | `Key.String()` | `key.to_string()`, or compare: `key == "ctrl+c"` |
 | `Key.Keystroke()` | `key.keystroke()` |
-| `KeyPressMsg{Code: tea.KeyEnter}` (building one) | `tea::Key::new(tea::KeyCode::Enter)`; also `Key::char('a')`, `Key::ctrl('c')`, `.with_mods(m)` |
+| `KeyPressMsg{Code: tea.KeyEnter}` (building one) | `tea::Key::new(tea::KeyCode::Enter)`; also `Key::char('a')`, `Key::ctrl('c')`, `.with_mods(m)`, `.with_text(s)`, `.with_shifted_code(c)`, `.with_base_code(c)`, `.with_repeat(on)` (the struct is `#[non_exhaustive]`) |
 | `KeyMod` | `tea::KeyMod` |
 | `ModShift`, `ModAlt`, `ModCtrl`, `ModMeta` | `KeyMod::SHIFT`, `KeyMod::ALT`, `KeyMod::CTRL`, `KeyMod::META` |
 | `ModHyper`, `ModSuper` | `KeyMod::HYPER`, `KeyMod::SUPER` |
@@ -441,7 +441,7 @@ instead.
 | `KeyKpEnter`, `KeyKpEqual`, `KeyKpMultiply`, `KeyKpPlus`, `KeyKpComma`, `KeyKpMinus`, `KeyKpDecimal`, `KeyKpDivide` | `KeyCode::KpEnter`, `KpEqual`, `KpMultiply`, `KpPlus`, `KpComma`, `KpMinus`, `KpDecimal`, `KpDivide` |
 | `KeyKp0` to `KeyKp9` | `KeyCode::Kp0` to `KeyCode::Kp9` |
 | `KeyKpSep`, `KeyKpUp`, `KeyKpDown`, `KeyKpLeft`, `KeyKpRight`, `KeyKpPgUp`, `KeyKpPgDown`, `KeyKpHome`, `KeyKpEnd`, `KeyKpInsert`, `KeyKpDelete`, `KeyKpBegin` | `KeyCode::KpSep`, `KpUp`, `KpDown`, `KpLeft`, `KpRight`, `KpPgUp`, `KpPgDown`, `KpHome`, `KpEnd`, `KpInsert`, `KpDelete`, `KpBegin` |
-| `KeyF1` to `KeyF63` | `KeyCode::F(1)` to `KeyCode::F(63)` |
+| `KeyF1` to `KeyF63` | `KeyCode::F(1)` to `KeyCode::F(63)`; the decoder never makes another `n`, and one built by hand prints as `f{n}` but matches no name |
 | `KeyCapsLock`, `KeyScrollLock`, `KeyNumLock`, `KeyPrintScreen`, `KeyPause`, `KeyMenu` | `KeyCode::CapsLock`, `ScrollLock`, `NumLock`, `PrintScreen`, `Pause`, `Menu` |
 | `KeyMediaPlay`, `KeyMediaPause`, `KeyMediaPlayPause`, `KeyMediaReverse`, `KeyMediaStop`, `KeyMediaFastForward`, `KeyMediaRewind`, `KeyMediaNext`, `KeyMediaPrev`, `KeyMediaRecord` | `KeyCode::MediaPlay`, `MediaPause`, `MediaPlayPause`, `MediaReverse`, `MediaStop`, `MediaFastForward`, `MediaRewind`, `MediaNext`, `MediaPrev`, `MediaRecord` |
 | `KeyLowerVol`, `KeyRaiseVol`, `KeyMute` | `KeyCode::LowerVol`, `RaiseVol`, `Mute` |
@@ -457,7 +457,7 @@ instead.
 
 | Bubble Tea (Go) | petitcarnets |
 | --- | --- |
-| `Mouse{X, Y, Button, Mod}` | `tea::Mouse { x, y, button, mods }` (`u16` coordinates) |
+| `Mouse{X, Y, Button, Mod}` | `tea::Mouse::new(x, y, button).with_mods(mods)`; read `mouse.x`, `.y`, `.button`, `.mods` (`u16` coordinates). The struct is `#[non_exhaustive]`, so build it with `new` |
 | `Mouse.String()` | `mouse.to_string()` |
 | `MouseButton` | `tea::MouseButton`; `button.name()` is its Go name |
 | `MouseNone`, `MouseLeft`, `MouseMiddle`, `MouseRight` | `MouseButton::None`, `Left`, `Middle`, `Right` |
@@ -481,12 +481,12 @@ instead.
 | `View.ProgressBar` | `.with_progress_bar(bar)` |
 | `View.MouseMode` | `.with_mouse_mode(mode)` |
 | `View.ReportFocus` | `.with_report_focus(on)` |
-| `View.DisableBracketedPasteMode` | `.with_bracketed_paste(false)` |
+| `View.DisableBracketedPasteMode` | `.with_bracketed_paste(false)`; note the inverted sense: the field `view.disable_bracketed_paste_mode` is Go's, and `with_bracketed_paste(on)` sets it to `!on` |
 | `View.KeyboardEnhancements` | `.with_keyboard_enhancements(e)` |
 | `View.OnMouse` | not ported: hit-test mouse messages in `update` against the state the view was drawn from |
 | `View.ProgramStatus` | not ported: no Program Status Protocol (OSC 7501) |
 | `KeyboardEnhancements` | `tea::KeyboardEnhancements::new()` |
-| `.ReportEventTypes`, `.ReportAlternateKeys`, `.ReportAllKeysAsEscapeCodes`, `.ReportAssociatedText` | `.report_event_types()`, `.report_alternate_keys()`, `.report_all_keys_as_escape_codes()`, `.report_associated_text()` |
+| `.ReportEventTypes`, `.ReportAlternateKeys`, `.ReportAllKeysAsEscapeCodes`, `.ReportAssociatedText` | `.report_event_types(on)`, `.report_alternate_keys(on)`, `.report_all_keys_as_escape_codes(on)`, `.report_associated_text(on)` |
 | `Cursor` | `tea::Cursor` |
 | `NewCursor(x, y)` | `tea::Cursor::new(x, y)` |
 | `Cursor.Position` (`Position{X, Y}`) | `cursor.x`, `cursor.y`; there is no separate `Position` type |
@@ -494,7 +494,7 @@ instead.
 | `Cursor.Shape`, `Cursor.Blink`, `Cursor.Color` | `.with_shape(s)`, `.with_blink(on)`, `.with_color(rgb)` |
 | `CursorShape` | `tea::CursorShape` |
 | `CursorBlock`, `CursorUnderline`, `CursorBar` | `CursorShape::Block`, `Underline`, `Bar` |
-| `ProgressBar{State, Value}` | `tea::ProgressBar { state, value }` (`value` a `u8`, at most 100) |
+| `ProgressBar{State, Value}` | `tea::ProgressBar::new(state, value)`; read `bar.state`, `bar.value` (a `u8`, at most 100) |
 | `NewProgressBar(state, value)` | `tea::ProgressBar::new(state, value)` |
 | `ProgressBarState` | `tea::ProgressBarState` |
 | `ProgressBarNone`, `ProgressBarDefault`, `ProgressBarError`, `ProgressBarIndeterminate`, `ProgressBarWarning` | `ProgressBarState::None`, `Default`, `Error`, `Indeterminate`, `Warning` |
@@ -562,6 +562,42 @@ Go package.
 | `cursor.New()` | `cursor::Model::new()` |
 | `m.input, cmd = m.input.Update(msg)` | `let cmd = self.input.update(&msg);` (see [composing](#composing-components-cmdmap-and-msgroute)) |
 | `filepicker`, `tree` | not ported |
+
+### Lip Gloss
+
+`tea::style` holds the small part of Lip Gloss v2 that the components
+use: a `Copy` value built with chained methods, as in Go. The names
+follow Lip Gloss's, in snake case; since 0.0.9 the abbreviations this
+crate used before (`fg`, `bg`, `dim`, `border_fg`) are deprecated and
+will go in the next release.
+
+| Lip Gloss (Go) | petitcarnets |
+| --- | --- |
+| `lipgloss.NewStyle()` | `tea::style::Style::new()` (also `Style::default()`) |
+| `s.Render(strs...)` | `s.render(text)`, one string; `s.paint(text)` styles one line without the box |
+| `Foreground(c)`, `Background(c)` | `.foreground(c)`, `.background(c)`, with `tea::style::Color`; `fg` and `bg` before 0.0.9 |
+| `Bold(on)`, `Faint(on)`, `Italic(on)`, `Underline(on)`, `Reverse(on)` | `.bold(on)`, `.faint(on)`, `.italic(on)`, `.underline(on)`, `.reverse(on)`; `dim` before 0.0.9 |
+| `Inherit(other)` | `.inherit(other)` (colours and emphasis, not the box) |
+| `Padding(v, h)`, `Padding(t, r, b, l)`, `PaddingLeft(n)` | `.padding(v, h)`, `.padding_sides(t, r, b, l)`, `.padding_left(n)` |
+| `Margin(v, h)`, `Margin(t, r, b, l)`, `MarginTop(n)` | `.margin(v, h)`, `.margin_sides(t, r, b, l)`, `.margin_top(n)` |
+| `Border(b)`, `Border(b, top, right, bottom, left)` | `.border(b)`, `.border(b).border_sides([top, right, bottom, left])` |
+| `NormalBorder()`, `RoundedBorder()`, `ThickBorder()`, `DoubleBorder()`, `HiddenBorder()` | `Border::NORMAL`, `ROUNDED`, `THICK`, `DOUBLE`, `HIDDEN` |
+| `BorderForeground(c)` | `.border_foreground(c)`; `border_fg` before 0.0.9 |
+| `Width(n)`, `Height(n)` | `.width(n)`, `.height(n)` |
+| `GetMarginTop()`, `GetPaddingLeft()`, `GetPaddingRight()` | `.get_margin_top()`, `.get_padding_left()`, `.get_padding_right()` |
+| `GetHorizontalFrameSize()`, `GetVerticalFrameSize()` | `.horizontal_frame()`, `.vertical_frame()`; `.frame_offset()` has no Go counterpart |
+| `lipgloss.Width(s)`, `lipgloss.Height(s)` | `tea::style::block_width(s)`, `tea::style::height(s)`; `tea::style::width(s)` is one line's cells |
+| `JoinHorizontal(pos, blocks...)`, `JoinVertical(pos, blocks...)` | `join_horizontal(pos, &blocks)`, `join_vertical(pos, &blocks)`, with `Position::TOP`, `CENTER` and the rest, or `Position(f)` |
+| `lipgloss.Wrap(s, w, breakpoints)` | `tea::style::wrap(s, w)`, at spaces only |
+| `ansi.Truncate(s, w, tail)`, `ansi.Cut(s, l, r)`, `ansi.Strip(s)` (`x/ansi`) | `truncate_with(s, w, tail)` (or `truncate(s, w)`), `cut(s, l, r)`, `strip_ansi(s)` |
+| `Strikethrough`, `Blink`, underline styles and colours | not provided |
+| `Align`, `AlignHorizontal`, `AlignVertical`, `MaxWidth`, `MaxHeight`, `Inline`, `TabWidth`, `Transform` | not provided |
+| `PaddingTop/Right/Bottom`, `MarginLeft/Right/Bottom` | not provided as single-side setters: use `padding_sides` and `margin_sides` |
+| `BorderTop/Right/Bottom/Left(on)`, `BorderBackground`, per-side border colours | not provided: `border_sides` picks the sides, and one `border_foreground` colours them all |
+| `Unset*`, `Get*` for colours and emphasis, `SetString`, `String` | not provided: a `Style` is a `Copy` value that compares with `==`; build another instead of unsetting |
+| `Place`, `PlaceHorizontal`, `PlaceVertical`, `ColorWhitespace`, `UnderlineSpaces`, `Hyperlink` | not provided |
+| `LightDark`, `Complete`, `AdaptiveColor`, colour downsampling helpers | not provided: pick a colour from `Msg::BackgroundColor` yourself; output is downsampled to the terminal's `ColorProfile` |
+| the `table`, `list` and `tree` subpackages | not provided: `tea::bubbles::table` and `list` are the Bubbles components |
 
 ## A worked example: `examples/simple`
 
@@ -692,7 +728,7 @@ The `ctrl+z` arm can go. In Bubble Tea a program suspends only if it
 returns `tea.Suspend` itself; petitcarnets suspends on Ctrl-Z by default,
 before `update` sees the key, and sends `tea::Msg::Resume` when the
 shell brings the program back. (A program that wants the key builds its
-`Program` with `.without_suspend()`, and can then return
+`Program` with `.with_suspend(false)`, and can then return
 `tea::suspend()` from a `"ctrl+z"` arm as Go does.)
 
 ```rust

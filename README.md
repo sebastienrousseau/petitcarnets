@@ -113,7 +113,7 @@ must handle it ([its pull request #500](https://github.com/charmbracelet/bubblet
 Ctrl-Z suspends a petitcarnets program as it would any shell program:
 the terminal is given back, the shell's `fg` brings the program back, and
 the model gets `tea::Msg::Resume`. A program that wants Ctrl-Z as a key
-(for undo, say) opts out with `tea::Program::new(m).without_suspend()`;
+(for undo, say) opts out with `tea::Program::new(m).with_suspend(false)`;
 `tea::suspend()` and `kill -TSTP` still suspend it.
 
 Colours come down to what the terminal shows, detected from `TERM`,
@@ -150,7 +150,7 @@ a program that wants nothing left behind returns an empty view last.
 | `return m, tea.Quit` | `return tea::quit()` |
 | `tea.Batch(a, b)`, `tea.Sequence(a, b)` | `tea::batch([a, b])`, `tea::sequence([a, b])` |
 | `tea.Tick(d, fn)`, `tea.Every(d, fn)` | `tea::tick(d, f)`, `tea::every(d, f)` |
-| `p.Send(msg)` | `program.sender().send(msg)` |
+| `p.Send(msg)` | `program.sender().send(msg)`, `false` once the program has stopped |
 
 Every exported name of Bubble Tea v2, the idioms, and a Go program
 converted step by step: [docs/go-to-rust.md](docs/go-to-rust.md).

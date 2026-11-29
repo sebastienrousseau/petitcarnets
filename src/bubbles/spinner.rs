@@ -300,7 +300,6 @@ impl Model {
     /// test.advance(Duration::from_millis(100));
     /// assert_eq!(test.model().0.view(), "-");
     /// ```
-    #[must_use]
     pub fn tick(&self) -> Cmd<Msg> {
         let (id, tag) = (self.id, self.tag);
         crate::tick(Duration::ZERO, move |time| TickMsg { time, id, tag })

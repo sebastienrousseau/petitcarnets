@@ -104,7 +104,7 @@ impl Styles {
     pub fn new(is_dark: bool) -> Self {
         let very_subdued = pick(is_dark, 0x3C_3C3C, 0xDD_DADA);
         let subdued = pick(is_dark, 0x5C_5C5C, 0x9B_9B9B);
-        let prompt = Style::new().fg(pick(is_dark, 0xEC_FD65, 0x04_B575));
+        let prompt = Style::new().foreground(pick(is_dark, 0xEC_FD65, 0x04_B575));
         let mut filter = textinput::Styles::new(is_dark);
         filter.cursor.color = hex(0xEE_6FF8);
         filter.focused.prompt = prompt;
@@ -112,25 +112,25 @@ impl Styles {
         Self {
             title_bar: Style::new().padding_sides(0, 0, 1, 2),
             title: Style::new()
-                .bg(Color::Palette(62))
-                .fg(Color::Palette(230))
+                .background(Color::Palette(62))
+                .foreground(Color::Palette(230))
                 .padding(0, 1),
-            spinner: Style::new().fg(pick(is_dark, 0x74_7373, 0x8E_8E8E)),
+            spinner: Style::new().foreground(pick(is_dark, 0x74_7373, 0x8E_8E8E)),
             filter,
             default_filter_character_match: Style::new().underline(true),
             status_bar: Style::new()
-                .fg(pick(is_dark, 0x77_7777, 0xA4_9FA5))
+                .foreground(pick(is_dark, 0x77_7777, 0xA4_9FA5))
                 .padding_sides(0, 0, 1, 2),
-            status_empty: Style::new().fg(subdued),
-            status_bar_active_filter: Style::new().fg(pick(is_dark, 0xDD_DDDD, 0x1A_1A1A)),
-            status_bar_filter_count: Style::new().fg(very_subdued),
-            no_items: Style::new().fg(pick(is_dark, 0x62_6262, 0x90_9090)),
-            arabic_pagination: Style::new().fg(subdued),
+            status_empty: Style::new().foreground(subdued),
+            status_bar_active_filter: Style::new().foreground(pick(is_dark, 0xDD_DDDD, 0x1A_1A1A)),
+            status_bar_filter_count: Style::new().foreground(very_subdued),
+            no_items: Style::new().foreground(pick(is_dark, 0x62_6262, 0x90_9090)),
+            arabic_pagination: Style::new().foreground(subdued),
             pagination_style: Style::new().padding_left(2),
             help_style: Style::new().padding_sides(1, 0, 0, 2),
-            active_pagination_dot: Style::new().fg(pick(is_dark, 0x97_9797, 0x84_7A85)),
-            inactive_pagination_dot: Style::new().fg(very_subdued),
-            divider_dot: Style::new().fg(very_subdued),
+            active_pagination_dot: Style::new().foreground(pick(is_dark, 0x97_9797, 0x84_7A85)),
+            inactive_pagination_dot: Style::new().foreground(very_subdued),
+            divider_dot: Style::new().foreground(very_subdued),
         }
     }
 }
@@ -210,24 +210,24 @@ impl DefaultItemStyles {
     #[must_use]
     pub fn new(is_dark: bool) -> Self {
         let normal_title = Style::new()
-            .fg(pick(is_dark, 0xDD_DDDD, 0x1A_1A1A))
+            .foreground(pick(is_dark, 0xDD_DDDD, 0x1A_1A1A))
             .padding_sides(0, 0, 0, 2);
         let selected_title = Style::new()
             .border(Border::NORMAL)
             .border_sides([false, false, false, true])
-            .border_fg(pick(is_dark, 0xAD_58B4, 0xF7_93FF))
-            .fg(hex(0xEE_6FF8))
+            .border_foreground(pick(is_dark, 0xAD_58B4, 0xF7_93FF))
+            .foreground(hex(0xEE_6FF8))
             .padding_sides(0, 0, 0, 1);
         let dimmed_title = Style::new()
-            .fg(pick(is_dark, 0x77_7777, 0xA4_9FA5))
+            .foreground(pick(is_dark, 0x77_7777, 0xA4_9FA5))
             .padding_sides(0, 0, 0, 2);
         Self {
             normal_title,
-            normal_desc: normal_title.fg(pick(is_dark, 0x77_7777, 0xA4_9FA5)),
+            normal_desc: normal_title.foreground(pick(is_dark, 0x77_7777, 0xA4_9FA5)),
             selected_title,
-            selected_desc: selected_title.fg(pick(is_dark, 0xAD_58B4, 0xF7_93FF)),
+            selected_desc: selected_title.foreground(pick(is_dark, 0xAD_58B4, 0xF7_93FF)),
             dimmed_title,
-            dimmed_desc: dimmed_title.fg(pick(is_dark, 0x4D_4D4D, 0xC2_B8C2)),
+            dimmed_desc: dimmed_title.foreground(pick(is_dark, 0x4D_4D4D, 0xC2_B8C2)),
             filter_match: Style::new().underline(true),
         }
     }

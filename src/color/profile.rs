@@ -32,6 +32,7 @@ use std::fmt;
 /// assert_eq!(ColorProfile::Ansi256.to_string(), "ANSI256");
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum ColorProfile {
     /// Not a terminal: no colours, no attributes, no hyperlinks.
     NoTty,

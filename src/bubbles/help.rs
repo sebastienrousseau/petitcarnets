@@ -154,21 +154,21 @@ impl Styles {
     /// use tea::style::{Color, Style};
     ///
     /// let s = Styles::new(true);
-    /// assert_eq!(s.short_key, Style::new().fg(Color::Rgb(0x62, 0x62, 0x62)));
+    /// assert_eq!(s.short_key, Style::new().foreground(Color::Rgb(0x62, 0x62, 0x62)));
     /// assert_eq!(s.ellipsis, s.short_separator);
     /// ```
     #[must_use]
     pub fn new(is_dark: bool) -> Self {
         let pick = |dark: Color, light: Color| if is_dark { dark } else { light };
-        let key = Style::new().fg(pick(
+        let key = Style::new().foreground(pick(
             Color::Rgb(0x62, 0x62, 0x62),
             Color::Rgb(0x90, 0x90, 0x90),
         ));
-        let desc = Style::new().fg(pick(
+        let desc = Style::new().foreground(pick(
             Color::Rgb(0x4A, 0x4A, 0x4A),
             Color::Rgb(0xB2, 0xB2, 0xB2),
         ));
-        let sep = Style::new().fg(pick(
+        let sep = Style::new().foreground(pick(
             Color::Rgb(0x3C, 0x3C, 0x3C),
             Color::Rgb(0xDA, 0xDA, 0xDA),
         ));

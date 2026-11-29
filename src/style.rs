@@ -7,7 +7,7 @@
 //! use petitcarnets as tea;
 //! use tea::style::{Color, Style};
 //!
-//! let title = Style::new().bold(true).fg(Color::RED).render("Title");
+//! let title = Style::new().bold(true).foreground(Color::RED).render("Title");
 //! assert_eq!(tea::style::strip_ansi(&title), "Title");
 //! assert_eq!(tea::style::width(&title), 5);
 //! ```
@@ -31,21 +31,22 @@ pub(crate) use layout::{round_clamped, to_f64};
 /// use petitcarnets as tea;
 /// use tea::style::{Color, Style};
 ///
-/// assert_eq!(Style::new().fg(Color::RED).paint("x"), "\x1b[31mx\x1b[0m");
+/// assert_eq!(Style::new().foreground(Color::RED).paint("x"), "\x1b[31mx\x1b[0m");
 /// assert_eq!(
-///     Style::new().fg(Color::Ansi(9)).paint("x"),
+///     Style::new().foreground(Color::Ansi(9)).paint("x"),
 ///     "\x1b[91mx\x1b[0m"
 /// );
 /// assert_eq!(
-///     Style::new().bg(Color::Palette(212)).paint("x"),
+///     Style::new().background(Color::Palette(212)).paint("x"),
 ///     "\x1b[48;5;212mx\x1b[0m"
 /// );
 /// assert_eq!(
-///     Style::new().fg(Color::Rgb(1, 2, 3)).paint("x"),
+///     Style::new().foreground(Color::Rgb(1, 2, 3)).paint("x"),
 ///     "\x1b[38;2;1;2;3mx\x1b[0m"
 /// );
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Color {
     /// One of the 16 standard colours, 0 to 15 (8 to 15 are the bright ones).
     Ansi(u8),
@@ -119,7 +120,7 @@ const ATTRIBUTES: [(u8, &str); 5] = [
 /// ```
 /// use petitcarnets::style::{Border, Color, Style};
 ///
-/// let label = Style::new().fg(Color::Palette(212)).padding(0, 1);
+/// let label = Style::new().foreground(Color::Palette(212)).padding(0, 1);
 /// assert_eq!(petitcarnets::style::strip_ansi(&label.render("hi")), " hi ");
 /// let boxed = Style::new().border(Border::ROUNDED).render("hi");
 /// assert_eq!(boxed, "╭──╮\n│hi│\n╰──╯");
@@ -190,7 +191,7 @@ impl Style {
     /// use tea::style::{Color, Style};
     ///
     /// assert_eq!(
-    ///     Style::new().bold(true).fg(Color::GREEN).paint("ok"),
+    ///     Style::new().bold(true).foreground(Color::GREEN).paint("ok"),
     ///     "\x1b[1;32mok\x1b[0m"
     /// );
     /// assert_eq!(Style::new().paint("ok"), "ok");

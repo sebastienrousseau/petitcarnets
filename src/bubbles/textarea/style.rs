@@ -141,26 +141,26 @@ impl Styles {
     /// use tea::style::{Color, Style};
     ///
     /// let (dark, light) = (textarea::Styles::new(true), textarea::Styles::new(false));
-    /// assert_eq!(dark.focused.cursor_line, Style::new().bg(Color::Ansi(0)));
+    /// assert_eq!(dark.focused.cursor_line, Style::new().background(Color::Ansi(0)));
     /// assert_eq!(
     ///     light.focused.cursor_line,
-    ///     Style::new().bg(Color::Palette(255))
+    ///     Style::new().background(Color::Palette(255))
     /// );
     /// ```
     #[must_use]
     pub fn new(is_dark: bool) -> Self {
         let pick = |dark: u8, light: u8| if is_dark { color(dark) } else { color(light) };
-        let fg = |c: Color| Style::new().fg(c);
+        let fg = |c: Color| Style::new().foreground(c);
         let common = StyleState {
             base: Style::new(),
             text: Style::new(),
             line_number: fg(pick(7, 249)),
             cursor_line_number: fg(color(240)),
-            cursor_line: Style::new().bg(pick(0, 255)),
+            cursor_line: Style::new().background(pick(0, 255)),
             end_of_buffer: fg(pick(0, 254)),
             placeholder: fg(color(240)),
             prompt: fg(color(7)),
-            selection: Style::new().bg(pick(8, 253)),
+            selection: Style::new().background(pick(8, 253)),
         };
         Self {
             focused: common,

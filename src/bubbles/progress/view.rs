@@ -50,13 +50,13 @@ impl Model {
             colored_cells(self.full, filled, total, half, |t| f(percent, t))
         } else if self.blend.is_empty() {
             Style::new()
-                .fg(self.full_color)
+                .foreground(self.full_color)
                 .paint(&self.full.to_string().repeat(filled))
         } else {
             self.blend_cells(filled, total, half)
         };
         let empty = self.empty.to_string().repeat(total - filled);
-        out += &Style::new().fg(self.empty_color).paint(&empty);
+        out += &Style::new().foreground(self.empty_color).paint(&empty);
         out
     }
 
@@ -68,9 +68,9 @@ impl Model {
         let full = self.full.to_string();
         (0..filled)
             .map(|i| {
-                let style = Style::new().fg(colors[i * per]);
+                let style = Style::new().foreground(colors[i * per]);
                 let style = if half {
-                    style.bg(colors[i * per + 1])
+                    style.background(colors[i * per + 1])
                 } else {
                     style
                 };
@@ -102,9 +102,9 @@ fn colored_cells(
     (0..filled)
         .map(|i| {
             let current = to_f64(i) / to_f64(total);
-            let style = Style::new().fg(color(current));
+            let style = Style::new().foreground(color(current));
             let style = if half {
-                style.bg(color((current + step).min(1.0)))
+                style.background(color((current + step).min(1.0)))
             } else {
                 style
             };

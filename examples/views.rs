@@ -17,11 +17,11 @@ const PROGRESS_FULL_CHAR: &str = "█";
 const PROGRESS_EMPTY_CHAR: &str = "░";
 const DOT_CHAR: &str = " • ";
 
-const KEYWORD_STYLE: Style = Style::new().fg(Color::Palette(211));
-const SUBTLE_STYLE: Style = Style::new().fg(Color::Palette(241));
-const TICKS_STYLE: Style = Style::new().fg(Color::Palette(79));
-const CHECKBOX_STYLE: Style = Style::new().fg(Color::Palette(212));
-const DOT_STYLE: Style = Style::new().fg(Color::Palette(236));
+const KEYWORD_STYLE: Style = Style::new().foreground(Color::Palette(211));
+const SUBTLE_STYLE: Style = Style::new().foreground(Color::Palette(241));
+const TICKS_STYLE: Style = Style::new().foreground(Color::Palette(79));
+const CHECKBOX_STYLE: Style = Style::new().foreground(Color::Palette(212));
+const DOT_STYLE: Style = Style::new().foreground(Color::Palette(236));
 const MAIN_STYLE: Style = Style::new().margin_sides(0, 0, 0, 2);
 
 pub(crate) enum Msg {
@@ -244,7 +244,7 @@ fn ramp(steps: usize) -> Vec<Style> {
             let t = f64::from(u32::try_from(i).unwrap_or(0)) / count;
             let blend = [0, 1, 2].map(|k| from[k] + t * (to[k] - from[k]));
             let [red, green, blue] = luv::to_rgb(blend).map(luv::byte);
-            Style::new().fg(Color::Rgb(red, green, blue))
+            Style::new().foreground(Color::Rgb(red, green, blue))
         })
         .collect()
 }

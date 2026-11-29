@@ -140,7 +140,7 @@ impl<M: Model> TestProgram<M> {
     /// Sends `msg` to the model as [`Msg::App`](crate::Msg::App):
     /// teatest's `Send`.
     pub fn send(&mut self, msg: M::Msg) {
-        self.sender.send(msg);
+        let _ = self.sender.send(msg);
         self.settle_and_show();
     }
 
@@ -242,6 +242,7 @@ impl<M: Model> TestProgram<M> {
     /// # Panics
     ///
     /// As [`advance`](TestProgram::advance).
+    #[must_use = "false means the condition never held"]
     pub fn wait_for(&mut self, within: Duration, mut done: impl FnMut(&Self) -> bool) -> bool {
         let until = self.clock.now().at + within;
         while !done(self) {
@@ -260,6 +261,7 @@ impl<M: Model> TestProgram<M> {
     /// # Panics
     ///
     /// As [`advance`](TestProgram::advance).
+    #[must_use = "false means the program never ended"]
     pub fn wait_finished(&mut self, within: Duration) -> bool {
         self.wait_for(within, Self::is_finished)
     }

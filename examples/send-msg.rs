@@ -10,9 +10,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tea::bubbles::spinner;
 use tea::style::{Color, Style};
 
-const SPINNER_STYLE: Style = Style::new().fg(Color::Palette(63));
-const HELP_STYLE: Style = Style::new().fg(Color::Palette(241)).margin(1, 0);
-const DOT_STYLE: Style = Style::new().fg(Color::Palette(241));
+const SPINNER_STYLE: Style = Style::new().foreground(Color::Palette(63));
+const HELP_STYLE: Style = Style::new().foreground(Color::Palette(241)).margin(1, 0);
+const DOT_STYLE: Style = Style::new().foreground(Color::Palette(241));
 const APP_STYLE: Style = Style::new().margin_sides(1, 2, 0, 2);
 
 const FOOD: [&str; 13] = [
@@ -138,10 +138,13 @@ pub(crate) fn main() -> Result<(), tea::Error> {
             let pause = Duration::from_millis(random(&mut seed, 899) + 100);
             std::thread::sleep(pause);
             let food = FOOD[usize::try_from(random(&mut seed, 13)).unwrap_or(0)];
-            sender.send(Msg::Result(ResultMsg {
+            let sent = sender.send(Msg::Result(ResultMsg {
                 duration: pause,
                 food,
             }));
+            if !sent {
+                break; // The program has stopped.
+            }
         }
     });
     let _ = program.run()?;

@@ -364,7 +364,6 @@ impl Model {
     /// test.advance(Duration::from_secs(2));
     /// assert_eq!(test.model().0.view(), "1s");
     /// ```
-    #[must_use]
     pub fn init(&self) -> Cmd<Msg> {
         self.tick()
     }

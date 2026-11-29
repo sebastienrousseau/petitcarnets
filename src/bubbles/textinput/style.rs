@@ -88,14 +88,14 @@ impl Styles {
     /// let styles = textinput::Styles::new(true);
     /// assert_eq!(
     ///     styles.focused.placeholder,
-    ///     Style::new().fg(Color::Palette(240))
+    ///     Style::new().foreground(Color::Palette(240))
     /// );
-    /// assert_eq!(styles.blurred.text, Style::new().fg(Color::Ansi(7)));
+    /// assert_eq!(styles.blurred.text, Style::new().foreground(Color::Ansi(7)));
     /// ```
     #[must_use]
     pub const fn new(is_dark: bool) -> Self {
-        let subdued = Style::new().fg(Color::Palette(240));
-        let prompt = Style::new().fg(Color::Ansi(7));
+        let subdued = Style::new().foreground(Color::Palette(240));
+        let prompt = Style::new().foreground(Color::Ansi(7));
         let state = StyleState {
             text: Style::new(),
             placeholder: subdued,
@@ -110,7 +110,7 @@ impl Styles {
         Self {
             focused: state,
             blurred: StyleState {
-                text: Style::new().fg(blurred_text),
+                text: Style::new().foreground(blurred_text),
                 ..state
             },
             cursor: CursorStyle {

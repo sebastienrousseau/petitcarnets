@@ -34,6 +34,7 @@ pub(crate) type Handoff<M> = Box<dyn FnOnce(Option<io::Error>) -> M + Send>;
 /// [`interrupt`](crate::interrupt), [`batch`](crate::batch),
 /// [`sequence`](crate::sequence), [`tick`](crate::tick) and
 /// [`every`](crate::every), named as in Bubble Tea.
+#[must_use = "a command does nothing unless update returns it"]
 pub struct Cmd<M>(pub(crate) Inner<M>);
 
 /// The kinds of command.
@@ -109,7 +110,6 @@ pub(crate) enum Output {
 
 impl<M> Cmd<M> {
     /// No command: Bubble Tea's `nil`.
-    #[must_use]
     pub const fn none() -> Self {
         Self(Inner::None)
     }
@@ -117,7 +117,6 @@ impl<M> Cmd<M> {
     /// Runs `work` on its own thread and sends its result as a message:
     /// for I/O or anything slow, so the interface stays responsive. This
     /// is what a Bubble Tea `Cmd` function body does.
-    #[must_use]
     pub fn task(work: impl FnOnce() -> M + Send + 'static) -> Self {
         Self(Inner::Task(Box::new(work)))
     }
@@ -168,28 +167,24 @@ impl<M> Default for Cmd<M> {
 /// test.advance(Duration::from_millis(100));
 /// assert_eq!(test.screen().text(), "Some(42)");
 /// ```
-#[must_use]
 pub fn task<M>(work: impl FnOnce() -> M + Send + 'static) -> Cmd<M> {
     Cmd::task(work)
 }
 
 /// Stops the program; [`Program::run`](crate::Program::run) returns the
 /// model. Bubble Tea's `tea.Quit`.
-#[must_use]
 pub const fn quit<M>() -> Cmd<M> {
     Cmd(Inner::Quit)
 }
 
 /// Stops the program with [`Error::Interrupted`](crate::Error::Interrupted),
 /// as `kill -INT` does. Bubble Tea's `tea.Interrupt`.
-#[must_use]
 pub const fn interrupt<M>() -> Cmd<M> {
     Cmd(Inner::Interrupt)
 }
 
 /// Runs `cmds` at the same time, with no order between their messages.
 /// Bubble Tea's `tea.Batch`.
-#[must_use]
 pub fn batch<M>(cmds: impl IntoIterator<Item = Cmd<M>>) -> Cmd<M> {
     collapse(cmds, Inner::Batch)
 }
@@ -197,7 +192,6 @@ pub fn batch<M>(cmds: impl IntoIterator<Item = Cmd<M>>) -> Cmd<M> {
 /// Runs `cmds` one after another: each starts once the one before has
 /// sent its message (or, for a batch or sequence, all of its messages).
 /// Bubble Tea's `tea.Sequence`.
-#[must_use]
 pub fn sequence<M>(cmds: impl IntoIterator<Item = Cmd<M>>) -> Cmd<M> {
     collapse(cmds, Inner::Sequence)
 }
@@ -207,7 +201,6 @@ pub fn sequence<M>(cmds: impl IntoIterator<Item = Cmd<M>>) -> Cmd<M> {
 /// Bubble Tea's `tea.Tick`. The timer starts when the command runs (in
 /// Go, when `Tick` is called; the difference only shows if a command is
 /// built long before it is returned).
-#[must_use]
 pub fn tick<M>(delay: Duration, message: impl FnOnce(SystemTime) -> M + Send + 'static) -> Cmd<M> {
     Cmd(Inner::Tick(delay, Box::new(message)))
 }
@@ -215,7 +208,6 @@ pub fn tick<M>(delay: Duration, message: impl FnOnce(SystemTime) -> M + Send + '
 /// Sends `message(now)` at the next whole multiple of `period` on the
 /// system clock: with a period of one second, on the second. Bubble Tea's
 /// `tea.Every`; return it again from `update` to keep going.
-#[must_use]
 pub fn every<M>(
     period: Duration,
     message: impl FnOnce(SystemTime) -> M + Send + 'static,
@@ -228,7 +220,6 @@ pub fn every<M>(
 /// ordered with frames: the frame drawn before it stays below it. On the
 /// alternate screen it prints nothing, as in Bubble Tea. Use
 /// [`printf!`](crate::printf!) to format.
-#[must_use]
 pub fn println<M>(text: impl Into<String>) -> Cmd<M> {
     Cmd(Inner::Output(Output::Print(text.into())))
 }
@@ -237,7 +228,6 @@ pub fn println<M>(text: impl Into<String>) -> Cmd<M> {
 /// Bubble Tea's `tea.Raw`, for queries and sequences petitcarnets does
 /// not send itself. Bytes that move the cursor or change the screen can
 /// confuse the renderer.
-#[must_use]
 pub fn raw<M>(bytes: impl Into<Vec<u8>>) -> Cmd<M> {
     Cmd(Inner::Output(Output::Raw(bytes.into())))
 }
@@ -245,7 +235,6 @@ pub fn raw<M>(bytes: impl Into<Vec<u8>>) -> Cmd<M> {
 /// Clears the screen and draws the next frame from the top left, with
 /// its modes written again: Bubble Tea's `tea.ClearScreen`. Never needed
 /// for ordinary redraws.
-#[must_use]
 pub const fn clear_screen<M>() -> Cmd<M> {
     Cmd(Inner::Output(Output::ClearScreen))
 }

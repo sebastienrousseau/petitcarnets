@@ -3,6 +3,129 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
+## [0.0.9] - 2026-11-29
+
+### Added
+
+- A semver gate in CI (`scripts/semver-gate.sh`): `cargo semver-checks`
+  compares the public API with the last release under patch rules, and a
+  breaking change passes only when this changelog declares it with a
+  `- Breaking:` entry. (Every 0.0.x bump is major to Cargo, so the plain
+  check would pass anything.) It finds, for instance, that 0.0.8 made the
+  list, table, textarea and viewport models no longer `UnwindSafe`, which
+  0.0.8's notes did not say.
+- SLSA build provenance: the release workflow packages the crate again,
+  checks it matches crates.io's checksum byte for byte, and attests it.
+  Check a download with `gh attestation verify petitcarnets-<version>.crate
+  --repo sebastienrousseau/petitcarnets`.
+- Builders for the structs that are now `#[non_exhaustive]`, so code
+  outside the crate can still make one: `Mouse::new(x, y, button)` and
+  `.with_mods(mods)`; `KeyboardEnhancementsReport::new(flags)`; and, on
+  `Key`, `.with_text(s)`, `.with_shifted_code(c)`, `.with_base_code(c)`
+  and `.with_repeat(on)` beside `Key::new`, `Key::char`, `Key::ctrl` and
+  `.with_mods`. `Cursor::new` with its `with_` methods and
+  `ProgressBar::new` already were.
+- `Program::with_suspend(on)`: Ctrl-Z suspends when `on` (the default,
+  as before), and reaches the model as `"ctrl+z"` with `false`.
+- `docs/go-to-rust.md` has a Lip Gloss section: each Go `Style` method
+  and its `tea::style` name, the renames below, and the Lip Gloss
+  methods not provided.
+
+### Changed
+
+- Breaking: these enums are `#[non_exhaustive]`, so new variants can
+  come in a patch release: `ReportedMode`, `ModeSetting`,
+  `ColorProfile`, `style::Color`, `CursorShape`, `ProgressBarState`,
+  `MouseButton`, `MouseMode`, `ClipboardSelection`, `ColorScheme` and
+  `WidthMethod`. To migrate, add a `_ =>` arm to a `match` on one
+  outside the crate.
+- Breaking: the structs with public fields `Key`, `Cursor`,
+  `KeyboardEnhancementsReport`, `Mouse` and `ProgressBar` are
+  `#[non_exhaustive]`: their fields can still be read and assigned,
+  but not written as a struct literal or matched without `..`. To
+  migrate, build one with its constructor and builders, such as
+  `Mouse::new(3, 1, MouseButton::Left).with_mods(KeyMod::CTRL)` for
+  `Mouse { x: 3, y: 1, button: MouseButton::Left, mods: KeyMod::CTRL }`,
+  and add `..` to a pattern.
+- Breaking: the `KeyboardEnhancements` setters take a `bool`, as the
+  `Style` setters have since 0.0.8: `report_event_types(on)`,
+  `report_alternate_keys(on)`, `report_all_keys_as_escape_codes(on)`
+  and `report_associated_text(on)`; `false` clears the flag. To
+  migrate, replace `.report_event_types()` with
+  `.report_event_types(true)` (and the same for the others).
+- Breaking: `Cursor::style()`, the DECSCUSR number (Go's unexported
+  `encodeCursorStyle`), is no longer public. To migrate, read
+  `cursor.shape` and `cursor.blink`; in tests,
+  `test.screen().cursor_style()` gives what the terminal was sent.
+- Breaking: `Sender::send` returns `bool`: `true` when the message was
+  queued (the program is running, or has not started yet), `false` when
+  the program has stopped and the message was dropped, which used to
+  happen silently. A thread feeding a program can stop on `false`, as
+  `examples/send-msg.rs` now does. To migrate, nothing, unless a lint
+  such as `unused_results` asks you to use or discard the result
+  (`let _ = sender.send(msg);`).
+- Breaking: `Cmd` is `#[must_use]`, so a command built and dropped (not
+  returned from `update` or `init`) warns, as does a dropped
+  `Program::new(..)` and a dropped `bool` from
+  `TestProgram::wait_for` and `wait_finished` ("false means the
+  condition never held"). To migrate, return the command, and wrap the
+  waits in `assert!(..)`.
+
+Reviewed and left for later releases: a `with_filter` builder,
+`tea::subscribe`, timeouts on terminal queries (Go has none),
+`Sender::release_terminal`, putting `tea::testing` behind a feature,
+sealing `Backend`, one integer type per concept (`i32` cursor
+positions, `u16` mouse cells), and more derives (`Default`, `Hash`).
+`exec_command` keeps its name: with `exec` it maps Go's `Exec` and
+`ExecProcess` one to one.
+
+### Deprecated
+
+Each still works, calls the new name, and goes in 0.0.10:
+
+- `Style::fg`, `Style::bg`, `Style::dim` and `Style::border_fg`: renamed
+  to `foreground`, `background`, `faint` and `border_foreground`, as
+  Lip Gloss names them (`Foreground`, `Background`, `Faint`,
+  `BorderForeground`). To migrate, rename the calls; the bytes written
+  are the same.
+- `Program::without_suspend()`: use `.with_suspend(false)`.
+
+### Fixed
+
+From a security review of the terminal layer (`src/sys.rs`, the guard
+and the signal handling):
+
+- A terminal that stops reading (a frozen ssh session, a hung emulator)
+  can no longer hold the process, raw, at the start or end of a run, or
+  in the panic hook: the mode is set at once and unread input discarded
+  (`TCSANOW` and `tcflush`), as Go's x/term does, instead of
+  `TCSAFLUSH`, which waits for output to drain (with no time limit on
+  macOS, 300 seconds on FreeBSD).
+- On macOS, input through `/dev/tty` (`cmd | my-tui`) no longer reads
+  blindly: macOS's `poll` does not support terminal devices, so the
+  reader waits with `select` there. Elsewhere a descriptor `poll` cannot
+  watch is an error, not "readable".
+- The program's end waits at most half a second for the input reader,
+  then restores the terminal anyway.
+- The signal handler keeps the interrupted code's `errno`.
+- A run gives each watched signal back the handling it had before (the
+  application's own handler, or ignored, as for a background job),
+  not the default.
+- Signals are watched before the terminal goes raw, so a `SIGTERM` in
+  between cannot kill the process with the terminal raw.
+- The wake pipe the signal handler writes to is made once per process
+  and never closed, so a handler can never write to a closed (or
+  reused) descriptor; it is close-on-exec from the start (`pipe2`) on
+  Linux and FreeBSD.
+- A second program taking the terminal while one runs in the same
+  process is refused, instead of overwriting the first's saved mode.
+- The build refuses targets other than x86-64 and 64-bit Arm, whose
+  constants are not checked.
+- The guard's real pseudo-terminal test runs on macOS again, with a
+  watchdog that fails it in a minute, naming the step, if it hangs.
+  `scripts/bsd-smoke.sh` kills a run that hangs, and checks input
+  through `/dev/tty`.
+
 ## [0.0.8] - 2026-11-28
 
 ### Added

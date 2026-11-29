@@ -152,7 +152,7 @@ impl Style {
         self
     }
 
-    /// The border's colour.
+    /// The border's colour, as Lip Gloss's `BorderForeground`.
     ///
     /// ```
     /// use petitcarnets as tea;
@@ -160,13 +160,13 @@ impl Style {
     ///
     /// let boxed = Style::new()
     ///     .border(Border::NORMAL)
-    ///     .border_fg(Color::RED)
+    ///     .border_foreground(Color::RED)
     ///     .render("hi");
     /// assert!(boxed.starts_with("\x1b[31m┌"));
     /// assert_eq!(tea::style::strip_ansi(&boxed), "┌──┐\n│hi│\n└──┘");
     /// ```
     #[must_use]
-    pub const fn border_fg(mut self, color: Color) -> Self {
+    pub const fn border_foreground(mut self, color: Color) -> Self {
         self.frame.border_fg = Some(color);
         self
     }
@@ -296,5 +296,28 @@ impl Style {
         let [m_top, _, m_bottom, _] = self.frame.margin;
         let [b_top, _, b_bottom, _] = self.border_widths();
         usize::from(top + bottom + m_top + m_bottom) + b_top + b_bottom
+    }
+}
+
+/// The name this crate used before 0.0.9, kept for one release.
+impl Style {
+    /// Renamed to [`Style::border_foreground`], as Lip Gloss names it.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::style::{Color, Style};
+    ///
+    /// assert_eq!(
+    ///     Style::new().border_fg(Color::RED),
+    ///     Style::new().border_foreground(Color::RED)
+    /// );
+    /// ```
+    #[must_use]
+    #[deprecated(
+        since = "0.0.9",
+        note = "renamed to border_foreground, as Lip Gloss/Bubble Tea names it"
+    )]
+    pub const fn border_fg(self, color: Color) -> Self {
+        self.border_foreground(color)
     }
 }

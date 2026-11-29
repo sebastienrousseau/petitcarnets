@@ -176,7 +176,6 @@ impl Model {
     }
 
     /// Copies the selection to the clipboard (OSC 52).
-    #[must_use]
     pub fn copy_selection<M>(&self) -> Cmd<M> {
         if self.has_selection() {
             set_clipboard(&self.selected_text())

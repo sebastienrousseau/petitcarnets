@@ -190,9 +190,10 @@ fn a_resize_reaches_the_model_and_the_screen() {
 fn messages_from_another_thread_arrive_on_the_next_call() {
     let mut test = rig();
     let sender = test.sender();
-    std::thread::spawn(move || sender.send("from a thread".to_string()))
+    let queued = std::thread::spawn(move || sender.send("from a thread".to_string()))
         .join()
         .unwrap();
+    assert!(queued);
     test.advance(Duration::ZERO);
     assert_eq!(seen(&test), ["from a thread"]);
 }

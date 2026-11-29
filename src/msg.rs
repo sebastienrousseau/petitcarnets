@@ -180,6 +180,7 @@ pub enum Msg<M> {
 /// assert_eq!(u8::from(ClipboardSelection::Primary), b'p');
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ClipboardSelection {
     /// The system clipboard (`c`).
     System,
@@ -238,6 +239,7 @@ impl From<ClipboardSelection> for u8 {
 /// assert_eq!(test.model().0.last(), Some(&dark));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ColorScheme {
     /// Light text on a dark background.
     Dark,

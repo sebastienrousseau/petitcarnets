@@ -49,7 +49,7 @@ fn tables_match_bubbles() {
                     .padding(0, 1)
                     .border(Border::NORMAL)
                     .border_sides([false, false, true, false]),
-                selected: Style::new().fg(Color::Palette(212)),
+                selected: Style::new().foreground(Color::Palette(212)),
                 ..Styles::default()
             });
         }
@@ -114,8 +114,8 @@ fn a_table_from_values_with_its_own_keys_and_styles() {
 #[test]
 fn the_selected_style_reaches_every_cell_over_a_coloured_cell_style() {
     let styles = Styles {
-        cell: Style::new().fg(Color::Palette(250)).padding(0, 1),
-        selected: Style::new().fg(Color::Palette(212)),
+        cell: Style::new().foreground(Color::Palette(250)).padding(0, 1),
+        selected: Style::new().foreground(Color::Palette(212)),
         ..Styles::default()
     };
     let t = Model::new()

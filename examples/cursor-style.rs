@@ -11,12 +11,13 @@ pub(crate) struct Shapes {
     pub(crate) blink: bool,
 }
 
-/// The shape after `shape`, going round.
+/// The shape after `shape`, going round (a shape added later goes back
+/// to the block: `CursorShape` is `#[non_exhaustive]`).
 fn next(shape: CursorShape) -> CursorShape {
     match shape {
         CursorShape::Block => CursorShape::Underline,
         CursorShape::Underline => CursorShape::Bar,
-        CursorShape::Bar => CursorShape::Block,
+        _ => CursorShape::Block,
     }
 }
 
@@ -40,9 +41,9 @@ impl tea::Model for Shapes {
     fn view(&self) -> tea::View {
         let adjective = if self.blink { "blinking" } else { "steady" };
         let noun = match self.shape {
-            CursorShape::Block => "block",
             CursorShape::Underline => "underline",
             CursorShape::Bar => "bar",
+            _ => "block",
         };
         let content = format!(
             "Press left/right to change the cursor style, q or ctrl+c to quit.\

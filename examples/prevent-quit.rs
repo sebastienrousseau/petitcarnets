@@ -12,12 +12,12 @@ use tea::bubbles::key::Binding;
 use tea::bubbles::textarea;
 use tea::style::{Border, Color, Position, Style, join_horizontal};
 
-const CHOICE_STYLE: Style = Style::new().padding_left(1).fg(Color::Palette(241));
-const SAVE_TEXT_STYLE: Style = Style::new().fg(Color::Palette(170));
+const CHOICE_STYLE: Style = Style::new().padding_left(1).foreground(Color::Palette(241));
+const SAVE_TEXT_STYLE: Style = Style::new().foreground(Color::Palette(170));
 const QUIT_VIEW_STYLE: Style = Style::new()
     .padding(1, 3)
     .border(Border::ROUNDED)
-    .border_fg(Color::Palette(170));
+    .border_foreground(Color::Palette(170));
 
 pub(crate) struct Keymap {
     save: Binding,

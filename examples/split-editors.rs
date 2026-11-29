@@ -18,14 +18,16 @@ const MIN_INPUTS: usize = 1;
 const HELP_HEIGHT: usize = 5;
 
 const CURSOR_COLOR: Color = Color::Palette(212);
-const CURSOR_LINE_STYLE: Style = Style::new().bg(Color::Palette(57)).fg(Color::Palette(230));
-const PLACEHOLDER_STYLE: Style = Style::new().fg(Color::Palette(238));
-const FOCUSED_PLACEHOLDER_STYLE: Style = Style::new().fg(Color::Palette(99));
+const CURSOR_LINE_STYLE: Style = Style::new()
+    .background(Color::Palette(57))
+    .foreground(Color::Palette(230));
+const PLACEHOLDER_STYLE: Style = Style::new().foreground(Color::Palette(238));
+const FOCUSED_PLACEHOLDER_STYLE: Style = Style::new().foreground(Color::Palette(99));
 const FOCUSED_BORDER_STYLE: Style = Style::new()
     .border(Border::ROUNDED)
-    .border_fg(Color::Palette(238));
+    .border_foreground(Color::Palette(238));
 const BLURRED_BORDER_STYLE: Style = Style::new().border(Border::HIDDEN);
-const END_OF_BUFFER_STYLE: Style = Style::new().fg(Color::Palette(235));
+const END_OF_BUFFER_STYLE: Style = Style::new().foreground(Color::Palette(235));
 
 pub(crate) struct Keymap {
     pub(crate) next: Binding,

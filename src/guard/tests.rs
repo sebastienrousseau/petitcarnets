@@ -36,7 +36,6 @@ fn modes_turn_off_newest_first_and_toggled_ones_drop_out() {
 }
 
 /// Every byte the master end has to read now.
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn drain(master: c_int) -> Vec<u8> {
     let mut out = Vec::new();
     let mut buf = [0u8; 256];
@@ -54,7 +53,6 @@ fn drain(master: c_int) -> Vec<u8> {
 /// to drain, and FreeBSD waits for a reader (up to its
 /// `kern.tty_drainwait`, 300 seconds) where Linux does not. What `f`
 /// gave, and every byte read.
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn reading<T>(master: c_int, f: impl FnOnce() -> T) -> (T, Vec<u8>) {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -79,17 +77,43 @@ fn reading<T>(master: c_int, f: impl FnOnce() -> T) -> (T, Vec<u8>) {
     (value, reader.join().expect("the reader thread"))
 }
 
+/// The step the guard test has reached, for the watchdog.
+static STEP: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Records that the guard test reached `n`.
+fn step(n: u32) {
+    STEP.store(n, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Ends the process, naming the step, if the guard test has not reached
+/// step 99 within a minute: a hang fails fast instead of holding CI.
+fn watchdog() {
+    use std::io::Write as _;
+    let _ = std::thread::spawn(|| {
+        let start = std::time::Instant::now();
+        while STEP.load(std::sync::atomic::Ordering::SeqCst) != 99 {
+            if start.elapsed() > std::time::Duration::from_secs(60) {
+                let at = STEP.load(std::sync::atomic::Ordering::SeqCst);
+                // Straight to stderr: the harness captures eprintln!.
+                let _ = writeln!(io::stderr(), "the guard test hung after step {at}");
+                std::process::exit(2);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    });
+}
+
 /// One test, as the guard's state is the process's: raw mode, modes on
 /// and off, handing over and back, and restoring, on a real
-/// pseudo-terminal. Linux and FreeBSD only: on macOS CI it hung for
-/// over three hours, cause not yet known; `scripts/bsd-smoke.sh` tests
-/// a real terminal on macOS meanwhile.
+/// pseudo-terminal. A watchdog ends the process if a step hangs, naming
+/// the step (macOS CI once hung here for hours).
 #[test]
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
 #[cfg_attr(miri, ignore)] // calls libc through src/sys.rs
 fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     use std::os::fd::AsRawFd;
+    watchdog();
     let (master, slave) = sys::open_pty().unwrap();
+    step(1);
     let (m, s) = (master.as_raw_fd(), slave.as_raw_fd());
     let before = sys::get_mode(s).unwrap();
     // A panic in another test would run the guard's hook and restore
@@ -98,6 +122,16 @@ fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     install_panic_hook();
     let hook = std::panic::take_hook();
     let guard = TerminalGuard::enter(s, s).unwrap();
+    step(2);
+    assert!(
+        TerminalGuard::enter(s, s).is_err(),
+        "a second guard would lose the first's saved mode"
+    );
+    assert_eq!(
+        sys::get_mode(s).unwrap(),
+        sys::make_raw(&before),
+        "untouched"
+    );
     let raw = sys::get_mode(s).unwrap();
     assert_ne!(raw, before, "raw mode is on");
     assert_eq!(raw, sys::make_raw(&before));
@@ -109,8 +143,11 @@ fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     guard.write(b"<flags>").unwrap();
     guard.off(HIDDEN_CURSOR.0).unwrap();
     guard.off(HIDDEN_CURSOR.0).unwrap();
+    step(3);
     assert_eq!(drain(m), b"<paste on>\x1b[?25l<flags>\x1b[?25h");
+    step(4);
     guard.cook().unwrap();
+    step(5);
     assert_eq!(
         sys::get_mode(s).unwrap(),
         before,
@@ -118,13 +155,17 @@ fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     );
     guard.raw().unwrap();
     assert_eq!(sys::get_mode(s).unwrap(), raw, "and raw again");
+    step(6);
     let (restored, out) = reading(m, || guard.restore());
+    step(7);
     restored.unwrap();
     assert_eq!(out, b"<paste off>", "what is still on is turned off");
     assert_eq!(sys::get_mode(s).unwrap(), before, "the mode is back");
     let again = TerminalGuard::enter(s, s).unwrap();
     again.on(paste, b"", b"<off on drop>").unwrap();
+    step(8);
     let ((), out) = reading(m, || drop(again));
+    step(9);
     assert_eq!(out, b"<off on drop>");
     assert_eq!(sys::get_mode(s).unwrap(), before);
     let late = TerminalGuard {
@@ -137,4 +178,5 @@ fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     );
     assert_eq!(sys::get_mode(s).unwrap(), before);
     std::panic::set_hook(hook);
+    step(99);
 }

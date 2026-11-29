@@ -27,7 +27,7 @@ impl Styles {
         Self {
             title: Style::new().margin_sides(0, 0, 0, 2),
             item: Style::new().padding_left(4),
-            selected_item: Style::new().padding_left(2).fg(Color::Palette(170)),
+            selected_item: Style::new().padding_left(2).foreground(Color::Palette(170)),
             pagination: defaults.pagination_style.padding_left(4),
             help: defaults.help_style.padding_sides(1, 0, 1, 4),
             quit_text: Style::new().margin_sides(1, 0, 2, 4),

@@ -8,27 +8,27 @@ fn a_plain_style_leaves_text_alone() {
 #[test]
 fn styles_become_sgr_codes() {
     assert_eq!(
-        Style::new().bold(true).fg(Color::RED).paint("x"),
+        Style::new().bold(true).foreground(Color::RED).paint("x"),
         "\x1b[1;31mx\x1b[0m"
     );
     assert_eq!(
         Style::new()
-            .fg(Color::Ansi(9))
-            .bg(Color::Ansi(12))
+            .foreground(Color::Ansi(9))
+            .background(Color::Ansi(12))
             .paint("x"),
         "\x1b[91;104mx\x1b[0m"
     );
     assert_eq!(
-        Style::new().fg(Color::Palette(208)).paint("x"),
+        Style::new().foreground(Color::Palette(208)).paint("x"),
         "\x1b[38;5;208mx\x1b[0m"
     );
     assert_eq!(
-        Style::new().bg(Color::Rgb(1, 2, 3)).paint("x"),
+        Style::new().background(Color::Rgb(1, 2, 3)).paint("x"),
         "\x1b[48;2;1;2;3mx\x1b[0m"
     );
     assert_eq!(
         Style::new()
-            .dim(true)
+            .faint(true)
             .italic(true)
             .underline(true)
             .reverse(true)
@@ -39,7 +39,10 @@ fn styles_become_sgr_codes() {
 
 #[test]
 fn width_ignores_escape_sequences() {
-    let s = Style::new().bold(true).fg(Color::GREEN).paint("héllo");
+    let s = Style::new()
+        .bold(true)
+        .foreground(Color::GREEN)
+        .paint("héllo");
     assert_eq!(width(&s), 5);
     assert_eq!(strip_ansi(&s), "héllo");
 }
@@ -68,17 +71,17 @@ fn truncation_keeps_styles_and_resets() {
 #[test]
 fn every_builder_sets_what_it_says() {
     let s = Style::new()
-        .fg(Color::YELLOW)
-        .bg(Color::BLUE)
+        .foreground(Color::YELLOW)
+        .background(Color::BLUE)
         .bold(true)
-        .dim(true)
+        .faint(true)
         .italic(true)
         .underline(true)
         .reverse(true)
         .padding(1, 2)
         .margin(1, 1)
         .border(Border::DOUBLE)
-        .border_fg(Color::MAGENTA)
+        .border_foreground(Color::MAGENTA)
         .width(12)
         .height(6);
     assert_eq!(s.horizontal_frame(), 2 + 2 + 1 + 1 + 1 + 1);
@@ -94,10 +97,16 @@ fn every_builder_sets_what_it_says() {
         4
     );
     assert_eq!(
+        Style::new().foreground(Color::CYAN).inherit(
+            Style::new()
+                .foreground(Color::RED)
+                .background(Color::WHITE)
+                .bold(true)
+        ),
         Style::new()
-            .fg(Color::CYAN)
-            .inherit(Style::new().fg(Color::RED).bg(Color::WHITE).bold(true)),
-        Style::new().fg(Color::CYAN).bg(Color::WHITE).bold(true)
+            .foreground(Color::CYAN)
+            .background(Color::WHITE)
+            .bold(true)
     );
     assert_ne!(Color::GREY, Color::BLACK);
 }
@@ -124,7 +133,7 @@ fn a_block_gets_its_border_padding_margins_and_size() {
     assert_eq!(thick, "x", "no side, no border");
     let reversed = Style::new()
         .reverse(true)
-        .fg(Color::RED)
+        .foreground(Color::RED)
         .padding(0, 1)
         .render("x");
     assert_eq!(strip_ansi(&reversed), " x ");

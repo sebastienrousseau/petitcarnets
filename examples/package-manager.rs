@@ -49,7 +49,7 @@ impl Installer {
     }
 
     fn installed(&mut self) -> tea::Cmd<Event> {
-        let check = Style::new().fg(Color::GREEN).paint("✓");
+        let check = Style::new().foreground(Color::GREEN).paint("✓");
         let print = tea::printf!("{check} {}", PACKAGES[self.index]);
         if self.index + 1 == PACKAGES.len() {
             self.done = true;
@@ -95,10 +95,10 @@ impl tea::Model for Installer {
             return tea::View::new(format!("{done}\n"));
         }
         let spin = Style::new()
-            .fg(Color::Palette(63))
+            .foreground(Color::Palette(63))
             .paint(SPINNER[self.frame]);
         let name = Style::new()
-            .fg(Color::Palette(211))
+            .foreground(Color::Palette(211))
             .paint(PACKAGES[self.index]);
         let filled = 30 * self.index / n;
         let bar = "█".repeat(filled) + &"░".repeat(30 - filled);

@@ -228,7 +228,6 @@ impl Model {
     /// test.advance(Duration::from_secs(3));
     /// assert_eq!(test.model().0.view(), "3s");
     /// ```
-    #[must_use]
     pub fn init(&self) -> Cmd<Msg> {
         self.start()
     }

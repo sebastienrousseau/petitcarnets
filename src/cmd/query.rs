@@ -44,7 +44,6 @@ fn query<M>(bytes: impl Into<Vec<u8>>) -> Cmd<M> {
 /// // Once at the start, and once more when asked.
 /// assert_eq!(test.model().0.iter().filter(|m| **m == size).count(), 2);
 /// ```
-#[must_use]
 pub const fn request_window_size<M>() -> Cmd<M> {
     Cmd(Inner::Output(Output::WindowSize))
 }
@@ -82,7 +81,6 @@ pub const fn request_window_size<M>() -> Cmd<M> {
 /// let position = tea::Msg::CursorPosition { x: 6, y: 2 };
 /// assert!(test.model().0.contains(&position));
 /// ```
-#[must_use]
 pub fn request_cursor_position<M>() -> Cmd<M> {
     query(b"\x1b[6n".as_slice())
 }
@@ -120,7 +118,6 @@ pub fn request_cursor_position<M>() -> Cmd<M> {
 /// let color = tea::Msg::BackgroundColor(tea::Rgb::new(0x1a, 0x1b, 0x2c));
 /// assert!(test.model().0.contains(&color));
 /// ```
-#[must_use]
 pub fn request_background_color<M>() -> Cmd<M> {
     query(b"\x1b]11;?\x07".as_slice())
 }
@@ -158,7 +155,6 @@ pub fn request_background_color<M>() -> Cmd<M> {
 /// let color = tea::Msg::ForegroundColor(tea::Rgb::new(255, 255, 255));
 /// assert!(test.model().0.contains(&color));
 /// ```
-#[must_use]
 pub fn request_foreground_color<M>() -> Cmd<M> {
     query(b"\x1b]10;?\x07".as_slice())
 }
@@ -196,7 +192,6 @@ pub fn request_foreground_color<M>() -> Cmd<M> {
 /// let color = tea::Msg::CursorColor(tea::Rgb::new(255, 128, 0));
 /// assert!(test.model().0.contains(&color));
 /// ```
-#[must_use]
 pub fn request_cursor_color<M>() -> Cmd<M> {
     query(b"\x1b]12;?\x07".as_slice())
 }
@@ -234,7 +229,6 @@ pub fn request_cursor_color<M>() -> Cmd<M> {
 /// let version = tea::Msg::TerminalVersion("kitty(0.40.0)".into());
 /// assert!(test.model().0.contains(&version));
 /// ```
-#[must_use]
 pub fn request_terminal_version<M>() -> Cmd<M> {
     query(b"\x1b[>q".as_slice())
 }
@@ -274,7 +268,6 @@ pub fn request_terminal_version<M>() -> Cmd<M> {
 /// let profile = tea::Msg::ColorProfile(tea::ColorProfile::TrueColor);
 /// assert!(test.model().0.contains(&profile));
 /// ```
-#[must_use]
 pub fn request_capability<M>(name: &str) -> Cmd<M> {
     let mut bytes = String::from("\x1bP+q");
     for b in name.bytes() {
@@ -315,7 +308,6 @@ pub fn request_capability<M>(name: &str) -> Cmd<M> {
 /// let output = String::from_utf8_lossy(test.output());
 /// assert!(output.contains("\x1b]52;c;aGk=\x07"));
 /// ```
-#[must_use]
 pub fn set_clipboard<M>(text: &str) -> Cmd<M> {
     Cmd(Inner::Output(Output::Raw(osc52(b'c', text))))
 }
@@ -351,7 +343,6 @@ pub fn set_clipboard<M>(text: &str) -> Cmd<M> {
 /// let output = String::from_utf8_lossy(test.output());
 /// assert!(output.contains("\x1b]52;p;aGk=\x07"));
 /// ```
-#[must_use]
 pub fn set_primary_clipboard<M>(text: &str) -> Cmd<M> {
     Cmd(Inner::Output(Output::Raw(osc52(b'p', text))))
 }
@@ -391,7 +382,6 @@ pub fn set_primary_clipboard<M>(text: &str) -> Cmd<M> {
 /// let clipboard = tea::Msg::Clipboard { content, selection };
 /// assert!(test.model().0.contains(&clipboard));
 /// ```
-#[must_use]
 pub fn read_clipboard<M>() -> Cmd<M> {
     query(b"\x1b]52;c;?\x07".as_slice())
 }
@@ -431,7 +421,6 @@ pub fn read_clipboard<M>() -> Cmd<M> {
 /// let clipboard = tea::Msg::Clipboard { content, selection };
 /// assert!(test.model().0.contains(&clipboard));
 /// ```
-#[must_use]
 pub fn read_primary_clipboard<M>() -> Cmd<M> {
     query(b"\x1b]52;p;?\x07".as_slice())
 }

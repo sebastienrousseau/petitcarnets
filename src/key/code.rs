@@ -112,7 +112,22 @@ pub enum KeyCode {
     KpDelete,
     /// Keypad Begin (kitty).
     KpBegin,
-    /// A function key, `F(1)` to `F(63)`.
+    /// A function key, `F(1)` to `F(63)`: the decoder only produces
+    /// `n` in `1..=63`, as Bubble Tea's `KeyF1` to `KeyF63`, and
+    /// [`Key::matches`](crate::Key::matches) only reads `"f1"` to
+    /// `"f63"`. A key built with another `n` still prints as `f{n}`
+    /// (`F(0)` as `"f0"`, `F(64)` as `"f64"`), so it compares equal to
+    /// that string, but no name matches it.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{Key, KeyCode};
+    ///
+    /// assert!(Key::new(KeyCode::F(63)).matches("f63"));
+    /// let odd = Key::new(KeyCode::F(64));
+    /// assert_eq!(odd.to_string(), "f64");
+    /// assert!(!odd.matches("f64"));
+    /// ```
     F(u8),
     /// Caps Lock (kitty).
     CapsLock,

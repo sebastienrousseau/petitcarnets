@@ -37,9 +37,9 @@ const FOCUSED_MODEL_STYLE: Style = Style::new()
     .width(BOX.0)
     .height(BOX.1)
     .border(Border::NORMAL)
-    .border_fg(Color::Palette(69));
-const SPINNER_STYLE: Style = Style::new().fg(Color::Palette(69));
-const HELP_STYLE: Style = Style::new().fg(Color::Palette(241));
+    .border_foreground(Color::Palette(69));
+const SPINNER_STYLE: Style = Style::new().foreground(Color::Palette(69));
+const HELP_STYLE: Style = Style::new().foreground(Color::Palette(241));
 
 /// Which component has the focus.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

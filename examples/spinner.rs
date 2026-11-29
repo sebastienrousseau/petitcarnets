@@ -52,12 +52,14 @@ impl tea::Model for Loader {
         let text = match self.result {
             None => format!(
                 "\n  {} Computing 20!...",
-                Style::new().fg(Color::MAGENTA).paint(FRAMES[self.frame])
+                Style::new()
+                    .foreground(Color::MAGENTA)
+                    .paint(FRAMES[self.frame])
             ),
             Some(n) => format!(
                 "\n  Done: 20! = {}\n\n  {}",
                 Style::new().bold(true).paint(&n.to_string()),
-                Style::new().dim(true).paint("q to quit")
+                Style::new().faint(true).paint("q to quit")
             ),
         };
         // Inline, as Bubble Tea's spinner example: the result stays in
