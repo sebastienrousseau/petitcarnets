@@ -47,3 +47,23 @@ fn the_write_end_never_blocks() {
     let err = full.expect("a pipe fills up long before 4 MiB");
     assert_eq!(err.kind(), io::ErrorKind::WouldBlock);
 }
+
+#[test]
+#[cfg_attr(miri, ignore)] // calls libc through src/sys.rs
+fn a_descriptor_that_cannot_be_watched_is_an_error_not_readable() {
+    // 900: below select's 1024, and never opened by these tests.
+    let wait = wait_readable([900], Some(Duration::from_millis(10)));
+    assert!(wait.is_err(), "reading it would fail or block: {wait:?}");
+}
+
+#[test]
+#[cfg_attr(miri, ignore)] // calls libc through src/sys.rs
+fn a_pipe_is_not_inherited_by_children() {
+    const F_GETFD: c_int = 1;
+    let pipe = Pipe::new().unwrap();
+    for fd in [pipe.read, pipe.write] {
+        // SAFETY: `fd` is open; `F_GETFD` takes no argument.
+        let flags = unsafe { fcntl(fd, F_GETFD) };
+        assert_eq!(flags & 1, 1, "FD_CLOEXEC on {fd}");
+    }
+}

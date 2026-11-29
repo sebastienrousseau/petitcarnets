@@ -15,17 +15,15 @@
 //! passes variadic arguments differently from fixed ones.
 #![allow(unsafe_code)] // The FFI boundary: each call's safety is argued where it is made.
 
-use std::ffi::{c_int, c_short, c_ulong, c_ushort, c_void};
+#[cfg(not(target_os = "macos"))]
+use std::ffi::c_short;
+use std::ffi::{c_int, c_ulong, c_ushort, c_void};
 use std::io;
-use std::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 /// Room for any platform's `termios` (60 bytes on Linux, 72 on macOS).
 const TERMIOS_WORDS: usize = 32;
-
-/// `TCSAFLUSH`: apply the change after output drains, discarding unread
-/// input (2 on Linux and macOS alike).
-const TCSAFLUSH: c_int = 2;
 
 /// `TCSANOW`: apply the change at once, keeping unread input (0 on
 /// Linux, macOS and FreeBSD alike).
@@ -41,75 +39,53 @@ mod os {
     pub(super) const O_NONBLOCK: c_int = 0o4000;
     /// `nfds_t`.
     pub(super) type NFds = c_ulong;
+    /// `TCIFLUSH`: discard unread input.
+    pub(super) const TCIFLUSH: c_int = 0;
+    /// `O_CLOEXEC` (the generic Linux value, as on x86 and Arm).
+    pub(super) const O_CLOEXEC: c_int = 0o2_000_000;
 }
 #[cfg(any(target_os = "macos", target_os = "freebsd"))]
 mod os {
-    use std::ffi::{c_int, c_uint, c_ulong};
+    #[cfg(target_os = "freebsd")]
+    use std::ffi::c_uint;
+    use std::ffi::{c_int, c_ulong};
     /// `TIOCGWINSZ`: read the window size.
     pub(super) const TIOCGWINSZ: c_ulong = 0x4008_7468;
     /// `O_NONBLOCK`.
     pub(super) const O_NONBLOCK: c_int = 0x0004;
     /// `nfds_t`.
+    #[cfg(target_os = "freebsd")]
     pub(super) type NFds = c_uint;
+    /// `TCIFLUSH`: discard unread input.
+    pub(super) const TCIFLUSH: c_int = 1;
+    /// `O_CLOEXEC` (FreeBSD's; macOS has no `pipe2` to pass it to).
+    #[cfg(target_os = "freebsd")]
+    pub(super) const O_CLOEXEC: c_int = 0x0010_0000;
 }
 #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "freebsd")))]
 compile_error!("petitcarnets supports Linux, macOS and FreeBSD for now");
-
-/// Signal numbers. `SIGINT`, `SIGTERM` and `SIGWINCH` are the same on
-/// Linux, macOS and FreeBSD; `SIGTSTP` and `SIGCONT` are not.
-pub(crate) mod signo {
-    use std::ffi::c_int;
-    /// Interrupt (Ctrl-C outside raw mode, or `kill -INT`).
-    pub(crate) const SIGINT: c_int = 2;
-    /// Termination request.
-    pub(crate) const SIGTERM: c_int = 15;
-    /// The window changed size.
-    pub(crate) const SIGWINCH: c_int = 28;
-    /// Stop from the terminal (Ctrl-Z outside raw mode, or `kill -TSTP`).
-    #[cfg(target_os = "linux")]
-    pub(crate) const SIGTSTP: c_int = 20;
-    /// Stop from the terminal (Ctrl-Z outside raw mode, or `kill -TSTP`).
-    #[cfg(any(target_os = "macos", target_os = "freebsd"))]
-    pub(crate) const SIGTSTP: c_int = 18;
-    /// Continue after a stop (`fg`, or `kill -CONT`).
-    #[cfg(target_os = "linux")]
-    pub(crate) const SIGCONT: c_int = 18;
-    /// Continue after a stop (`fg`, or `kill -CONT`).
-    #[cfg(any(target_os = "macos", target_os = "freebsd"))]
-    pub(crate) const SIGCONT: c_int = 19;
-}
-
-/// The signals a running program listens for.
-const WATCHED: [c_int; 5] = [
-    signo::SIGINT,
-    signo::SIGTERM,
-    signo::SIGWINCH,
-    signo::SIGTSTP,
-    signo::SIGCONT,
-];
-
-/// How long [`stop_process_group`] waits for the stop to take hold: a
-/// process group the system will not stop (an orphaned one) carries on
-/// after this.
-const STOP_WAIT: Duration = Duration::from_millis(500);
+// The constants above are checked on x86-64 and 64-bit Arm only; other
+// Linux architectures (MIPS, PowerPC, SPARC) use other values.
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+compile_error!("petitcarnets supports x86-64 and 64-bit Arm for now");
 
 /// `fcntl` commands, the same on every supported system.
 const F_GETFL: c_int = 3;
 const F_SETFL: c_int = 4;
+#[cfg(target_os = "macos")]
 const F_SETFD: c_int = 2;
+#[cfg(target_os = "macos")]
 const FD_CLOEXEC: c_int = 1;
 
 /// `poll` event bits, the same on every supported system.
+#[cfg(not(target_os = "macos"))]
 const POLLIN: c_short = 0x01;
+#[cfg(not(target_os = "macos"))]
 const POLLERR: c_short = 0x08;
+#[cfg(not(target_os = "macos"))]
 const POLLHUP: c_short = 0x10;
+#[cfg(not(target_os = "macos"))]
 const POLLNVAL: c_short = 0x20;
-
-/// A signal handler; `None` is `SIG_DFL` (a null pointer).
-type Handler = Option<extern "C" fn(c_int)>;
-
-/// `SIG_ERR`, the value `signal` returns on failure.
-const SIG_ERR: isize = -1;
 
 /// `EINTR`: a call interrupted by a signal (4 everywhere).
 const EINTR: i32 = 4;
@@ -142,6 +118,7 @@ struct Winsize {
 }
 
 /// `struct pollfd`: the same layout everywhere.
+#[cfg(not(target_os = "macos"))]
 #[repr(C)]
 struct PollFd {
     fd: c_int,
@@ -155,15 +132,17 @@ unsafe extern "C" {
     fn cfmakeraw(termios: *mut u64);
     fn ioctl(fd: c_int, request: c_ulong, ...) -> c_int;
     fn isatty(fd: c_int) -> c_int;
+    fn tcflush(fd: c_int, queue: c_int) -> c_int;
+    #[cfg(target_os = "macos")]
     fn pipe(fds: *mut c_int) -> c_int;
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    fn pipe2(fds: *mut c_int, flags: c_int) -> c_int;
     fn read(fd: c_int, buf: *mut c_void, count: usize) -> isize;
     fn write(fd: c_int, buf: *const c_void, count: usize) -> isize;
     fn close(fd: c_int) -> c_int;
     fn fcntl(fd: c_int, cmd: c_int, ...) -> c_int;
+    #[cfg(not(target_os = "macos"))]
     fn poll(fds: *mut PollFd, nfds: os::NFds, timeout: c_int) -> c_int;
-    fn signal(signum: c_int, handler: Handler) -> isize;
-    // `pid_t` is a 32-bit `int` on Linux, macOS and FreeBSD.
-    fn kill(pid: c_int, signum: c_int) -> c_int;
 }
 
 /// Standard input's file descriptor.
@@ -190,10 +169,16 @@ pub(crate) fn get_mode(fd: c_int) -> io::Result<Termios> {
     Ok(t)
 }
 
-/// Sets the terminal's mode once output drains, discarding unread
-/// input: for the start and the end of a run.
+/// Sets the terminal's mode at once and discards unread input: for the
+/// start and the end of a run. Not `TCSAFLUSH`, which first waits for
+/// output to drain: with no time limit on macOS (and 300 seconds on
+/// FreeBSD), a terminal that stops reading (a frozen ssh session) would
+/// hold the process, raw, forever. Go's x/term sets the mode at once
+/// too.
 pub(crate) fn set_mode(fd: c_int, termios: &Termios) -> io::Result<()> {
-    set_mode_when(fd, TCSAFLUSH, termios)
+    set_mode_when(fd, TCSANOW, termios)?;
+    // SAFETY: `tcflush` only discards the descriptor's queued input.
+    check(unsafe { tcflush(fd, os::TCIFLUSH) }).map(drop)
 }
 
 /// Sets the terminal's mode at once, keeping unread input: for handing
@@ -279,9 +264,25 @@ fn interrupted_or(err: io::Error) -> io::Result<()> {
 /// until at least one can or `timeout` passes (none are, then); `None`
 /// waits as long as it takes. Interrupted waits are retried with the
 /// time left.
+///
+/// On macOS this is `select`: macOS's `poll` does not support terminal
+/// devices such as `/dev/tty` (its manual says so under BUGS).
 pub(crate) fn wait_readable<const N: usize>(
     fds: [c_int; N],
     timeout: Option<Duration>,
+) -> io::Result<[bool; N]> {
+    #[cfg(target_os = "macos")]
+    return select::wait_readable(fds, timeout.map(|t| Instant::now() + t));
+    #[cfg(not(target_os = "macos"))]
+    poll_readable(fds, timeout.map(|t| Instant::now() + t))
+}
+
+/// [`wait_readable`] with `poll`. A descriptor `poll` cannot watch
+/// (`POLLNVAL`) is an error, not "readable": reading it would block.
+#[cfg(not(target_os = "macos"))]
+fn poll_readable<const N: usize>(
+    fds: [c_int; N],
+    deadline: Option<Instant>,
 ) -> io::Result<[bool; N]> {
     let mut polled = fds.map(|fd| PollFd {
         fd,
@@ -289,7 +290,6 @@ pub(crate) fn wait_readable<const N: usize>(
         revents: 0,
     });
     let count = os::NFds::try_from(N).map_err(io::Error::other)?;
-    let deadline = timeout.map(|t| Instant::now() + t);
     loop {
         let wait = poll_timeout(deadline);
         // SAFETY: `polled` is a live array of `N` `pollfd`s; `poll` only
@@ -300,12 +300,16 @@ pub(crate) fn wait_readable<const N: usize>(
         }
         interrupted_or(io::Error::last_os_error())?;
     }
-    let ready = POLLIN | POLLERR | POLLHUP | POLLNVAL;
+    if polled.iter().any(|p| p.revents & POLLNVAL != 0) {
+        return Err(io::Error::other("poll cannot watch this descriptor"));
+    }
+    let ready = POLLIN | POLLERR | POLLHUP;
     Ok(polled.map(|p| p.revents & ready != 0))
 }
 
 /// `poll`'s timeout in milliseconds until `deadline`, rounded up so the
 /// wait never ends early; -1 for none.
+#[cfg(not(target_os = "macos"))]
 fn poll_timeout(deadline: Option<Instant>) -> c_int {
     deadline.map_or(-1, |at| {
         let left = at.saturating_duration_since(Instant::now());
@@ -328,6 +332,32 @@ pub(crate) struct Pipe {
 impl Pipe {
     /// A new pipe.
     pub(crate) fn new() -> io::Result<Self> {
+        let pipe = Self::cloexec()?;
+        // SAFETY: as above; `F_GETFL` takes no argument.
+        let flags = check(unsafe { fcntl(pipe.write, F_GETFL) })?;
+        // SAFETY: as above; `F_SETFL` takes the new flags.
+        check(unsafe { fcntl(pipe.write, F_SETFL, flags | os::O_NONBLOCK) }).map(drop)?;
+        Ok(pipe)
+    }
+
+    /// A pipe not inherited by child processes: atomically with `pipe2`
+    /// where there is one, so a thread that forks meanwhile cannot hand
+    /// it on.
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    fn cloexec() -> io::Result<Self> {
+        let mut fds = [-1; 2];
+        // SAFETY: `fds` has room for the two descriptors `pipe2` writes.
+        check(unsafe { pipe2(fds.as_mut_ptr(), os::O_CLOEXEC) }).map(drop)?;
+        Ok(Self {
+            read: fds[0],
+            write: fds[1],
+        })
+    }
+
+    /// A pipe not inherited by child processes. macOS has no `pipe2`,
+    /// so a thread that forks between the two calls could hand it on.
+    #[cfg(target_os = "macos")]
+    fn cloexec() -> io::Result<Self> {
         let mut fds = [-1; 2];
         // SAFETY: `fds` has room for the two descriptors `pipe` writes.
         check(unsafe { pipe(fds.as_mut_ptr()) }).map(drop)?;
@@ -339,10 +369,6 @@ impl Pipe {
             // SAFETY: `fd` is a descriptor this pipe owns.
             check(unsafe { fcntl(fd, F_SETFD, FD_CLOEXEC) }).map(drop)?;
         }
-        // SAFETY: as above; `F_GETFL` takes no argument.
-        let flags = check(unsafe { fcntl(pipe.write, F_GETFL) })?;
-        // SAFETY: as above; `F_SETFL` takes the new flags.
-        check(unsafe { fcntl(pipe.write, F_SETFL, flags | os::O_NONBLOCK) }).map(drop)?;
         Ok(pipe)
     }
 
@@ -370,88 +396,26 @@ impl Drop for Pipe {
     }
 }
 
-/// Where the signal handler writes: a pipe's write end, or -1.
-static SIGNAL_FD: AtomicI32 = AtomicI32::new(-1);
-
-/// How many times the process has been continued (`SIGCONT`).
-static CONTINUED: AtomicU32 = AtomicU32::new(0);
-
-/// The signal handler: writes the signal's number, as one byte, to
-/// [`SIGNAL_FD`], and counts `SIGCONT`. `write` and lock-free atomics
-/// are async-signal-safe, and the pipe never blocks; if it is full, the
-/// byte is dropped, which loses nothing a pending byte does not already
-/// say.
-///
-/// The byte goes first: once [`stop_process_group`] sees the count
-/// change, the `SIGCONT` byte is already in the pipe, ahead of anything
-/// written after, so a paused reader drops it rather than taking it for
-/// a stop from outside.
-extern "C" fn on_signal(signum: c_int) {
-    let fd = SIGNAL_FD.load(Ordering::Relaxed);
-    if fd >= 0 {
-        let byte = u8::try_from(signum).unwrap_or(0);
-        // SAFETY: `byte` is a live local; `fd` is a pipe's write end that
-        // stays open while it is in `SIGNAL_FD`.
-        let _ = unsafe { write(fd, (&raw const byte).cast(), 1) };
+/// The wake pipe: one per process, made on first use and never closed,
+/// so the signal handler can never write to a closed descriptor (or to
+/// one reused for something else). A run starts by reading whatever an
+/// earlier run left in it.
+pub(crate) fn wake_pipe() -> io::Result<&'static Pipe> {
+    static WAKE: OnceLock<Pipe> = OnceLock::new();
+    if let Some(pipe) = WAKE.get() {
+        return Ok(pipe);
     }
-    if signum == signo::SIGCONT {
-        let _ = CONTINUED.fetch_add(1, Ordering::SeqCst);
-    }
+    let pipe = Pipe::new()?;
+    Ok(WAKE.get_or_init(|| pipe))
 }
 
-/// Sends `SIGINT`, `SIGTERM`, `SIGWINCH`, `SIGTSTP` and `SIGCONT` to
-/// `fd`, one byte each.
-pub(crate) fn watch_signals(fd: c_int) -> io::Result<()> {
-    SIGNAL_FD.store(fd, Ordering::Relaxed);
-    for signum in WATCHED {
-        // SAFETY: `on_signal` is an `extern "C" fn(c_int)` that only does
-        // async-signal-safe work.
-        let previous = unsafe { signal(signum, Some(on_signal)) };
-        if previous == SIG_ERR {
-            return Err(io::Error::last_os_error());
-        }
-    }
-    Ok(())
-}
+/// Signals: watching them, and stopping the process group.
+mod signal;
+pub(crate) use signal::{default_stop, signo, stop_process_group, unwatch_signals, watch_signals};
 
-/// Gives the watched signals their default handling back.
-pub(crate) fn unwatch_signals() {
-    for signum in WATCHED {
-        // SAFETY: restoring the default disposition is always valid.
-        let _ = unsafe { signal(signum, None) };
-    }
-    SIGNAL_FD.store(-1, Ordering::Relaxed);
-}
-
-/// Gives `SIGTSTP` its default handling (`default`), so a stop from the
-/// keyboard stops the process with whatever runs in the terminal, or
-/// sends it to the pipe again.
-pub(crate) fn default_stop(default: bool) -> io::Result<()> {
-    let handler: Handler = if default { None } else { Some(on_signal) };
-    // SAFETY: `on_signal` only does async-signal-safe work, and the
-    // default disposition is always valid.
-    let previous = unsafe { signal(signo::SIGTSTP, handler) };
-    if previous == SIG_ERR {
-        return Err(io::Error::last_os_error());
-    }
-    Ok(())
-}
-
-/// Stops the process and the rest of its process group, as a shell's
-/// Ctrl-Z does and as Bubble Tea does (`kill(0, SIGTSTP)`), and returns
-/// once it has been continued. `SIGTSTP` must have its default handling
-/// ([`default_stop`]), and `SIGCONT` must be watched.
-pub(crate) fn stop_process_group() -> io::Result<()> {
-    let before = CONTINUED.load(Ordering::SeqCst);
-    // SAFETY: `kill` takes a process group (0, the caller's) and a valid
-    // signal number; it touches no memory of ours.
-    check(unsafe { kill(0, signo::SIGTSTP) }).map(drop)?;
-    let deadline = Instant::now() + STOP_WAIT;
-    while CONTINUED.load(Ordering::SeqCst) == before && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(2));
-    }
-    Ok(())
-}
+/// `wait_readable` with `select`, for macOS.
+#[cfg(target_os = "macos")]
+mod select;
 
 /// A test pseudo-terminal, opened with the POSIX calls.
 #[cfg(test)]

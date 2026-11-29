@@ -23,6 +23,11 @@ use std::time::Duration;
 /// once unless it has already stopped.
 const PAUSE_TIMEOUT: Duration = Duration::from_secs(1);
 
+/// The longest wait for the reader to stop when the program ends. It
+/// stops at once unless it is stuck in a read; then it is left behind,
+/// so the terminal is still restored.
+const STOP_TIMEOUT: Duration = Duration::from_millis(500);
+
 /// The process's terminal.
 ///
 /// ```no_run
@@ -60,7 +65,7 @@ pub struct Terminal {
 /// What exists only between `enter` and `leave`.
 struct Running {
     guard: TerminalGuard,
-    wake: Pipe,
+    wake: &'static Pipe,
     reader: Option<(JoinHandle<()>, Receiver<()>)>,
 }
 
@@ -111,6 +116,27 @@ impl Terminal {
     }
 }
 
+/// Reads whatever an earlier run left in the wake pipe.
+fn drain(wake: &Pipe) {
+    let mut buf = [0u8; 64];
+    while sys::wait_readable([wake.read], Some(Duration::ZERO)).is_ok_and(|[r]| r) {
+        if !matches!(sys::read_fd(wake.read, &mut buf), Ok(n) if n > 0) {
+            break;
+        }
+    }
+}
+
+/// Joins `thread` if it ends within `limit`, else leaves it running.
+fn join_within(thread: JoinHandle<()>, limit: Duration) {
+    let deadline = std::time::Instant::now() + limit;
+    while !thread.is_finished() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    if thread.is_finished() {
+        let _ = thread.join();
+    }
+}
+
 impl Default for Terminal {
     fn default() -> Self {
         Self::new()
@@ -120,14 +146,15 @@ impl Default for Terminal {
 impl Backend for Terminal {
     fn enter(&mut self) -> io::Result<()> {
         self.find_terminal()?;
-        let guard = TerminalGuard::enter(self.input, self.output)?;
+        let wake = sys::wake_pipe()?;
+        drain(wake);
+        // Signals first: a `SIGTERM` while the mode changes must not kill
+        // the process with the terminal raw.
+        let guard = sys::watch_signals(wake.write)
+            .and_then(|()| TerminalGuard::enter(self.input, self.output))
+            .inspect_err(|_| sys::unwatch_signals())?;
         let (key, enter, leave) = HIDDEN_CURSOR;
         guard.on(key, enter, leave)?;
-        let wake = Pipe::new()?;
-        if let Err(err) = sys::watch_signals(wake.write) {
-            sys::unwatch_signals();
-            return Err(err);
-        }
         self.running = Some(Running {
             guard,
             wake,
@@ -151,7 +178,7 @@ impl Backend for Terminal {
         };
         let stopped = sys::write_all_fd(wake.write, &[STOP]);
         if let Some((reader, _)) = reader {
-            let _ = reader.join();
+            join_within(reader, STOP_TIMEOUT);
         }
         let flushed = self.out.flush();
         let restored = guard.restore();
@@ -275,6 +302,23 @@ mod tests {
             _ => None,
         };
         assert_eq!(fallback_size(env), Size::new(120, 24), "a zero is ignored");
+    }
+
+    #[test]
+    fn a_reader_stuck_in_a_read_does_not_hold_the_exit() {
+        let start = std::time::Instant::now();
+        let quick = std::thread::spawn(|| {});
+        join_within(quick, Duration::from_secs(5));
+        assert!(
+            start.elapsed() < Duration::from_secs(1),
+            "a stopped one is joined"
+        );
+        let stuck = std::thread::spawn(|| std::thread::sleep(Duration::from_secs(30)));
+        join_within(stuck, Duration::from_millis(50));
+        assert!(
+            start.elapsed() < Duration::from_secs(2),
+            "a stuck one is left"
+        );
     }
 
     #[test]

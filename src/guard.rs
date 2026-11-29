@@ -87,15 +87,25 @@ pub(crate) struct TerminalGuard {
 
 impl TerminalGuard {
     /// Saves `input`'s mode, then puts it in raw mode. Modes turned on
-    /// later are written to `output`.
+    /// later are written to `output`. The state is the process's, so a
+    /// second guard while one is live is refused: it would overwrite the
+    /// first's saved mode, which could then never be put back.
     pub(crate) fn enter(input: c_int, output: c_int) -> io::Result<Self> {
         let mode = sys::get_mode(input)?;
-        *saved() = Some(Saved {
-            input,
-            mode,
-            output,
-            active: Active::default(),
-        });
+        {
+            let mut state = saved();
+            if state.is_some() {
+                return Err(io::Error::other(
+                    "another program already holds the terminal in this process",
+                ));
+            }
+            *state = Some(Saved {
+                input,
+                mode,
+                output,
+                active: Active::default(),
+            });
+        }
         install_panic_hook();
         let guard = Self { input, output };
         sys::set_mode(input, &sys::make_raw(&mode))?;
@@ -170,6 +180,13 @@ fn restore(state: Option<Saved>) -> io::Result<()> {
 /// Restores the terminal before the panic message prints, then runs the
 /// previous hook. `try_lock`, because the panic may have happened while
 /// this thread held the lock.
+///
+/// It runs for every panic, as Bubble Tea's recover does for its own
+/// goroutines: a panic that user code later catches with `catch_unwind`
+/// has still restored the terminal, and the program goes on in cooked
+/// mode (the run's later mode changes do nothing). And if another
+/// thread holds the lock as the process panics, the terminal is left as
+/// it is: blocking there could hang the panic.
 fn install_panic_hook() {
     HOOK.call_once(|| {
         let previous = std::panic::take_hook();

@@ -19,6 +19,42 @@ exactly 0.0.1 above the previous one.
   Check a download with `gh attestation verify petitcarnets-<version>.crate
   --repo sebastienrousseau/petitcarnets`.
 
+### Fixed
+
+From a security review of the terminal layer (`src/sys.rs`, the guard
+and the signal handling):
+
+- A terminal that stops reading (a frozen ssh session, a hung emulator)
+  can no longer hold the process, raw, at the start or end of a run, or
+  in the panic hook: the mode is set at once and unread input discarded
+  (`TCSANOW` and `tcflush`), as Go's x/term does, instead of
+  `TCSAFLUSH`, which waits for output to drain (with no time limit on
+  macOS, 300 seconds on FreeBSD).
+- On macOS, input through `/dev/tty` (`cmd | my-tui`) no longer reads
+  blindly: macOS's `poll` does not support terminal devices, so the
+  reader waits with `select` there. Elsewhere a descriptor `poll` cannot
+  watch is an error, not "readable".
+- The program's end waits at most half a second for the input reader,
+  then restores the terminal anyway.
+- The signal handler keeps the interrupted code's `errno`.
+- A run gives each watched signal back the handling it had before (the
+  application's own handler, or ignored, as for a background job),
+  not the default.
+- Signals are watched before the terminal goes raw, so a `SIGTERM` in
+  between cannot kill the process with the terminal raw.
+- The wake pipe the signal handler writes to is made once per process
+  and never closed, so a handler can never write to a closed (or
+  reused) descriptor; it is close-on-exec from the start (`pipe2`) on
+  Linux and FreeBSD.
+- A second program taking the terminal while one runs in the same
+  process is refused, instead of overwriting the first's saved mode.
+- The build refuses targets other than x86-64 and 64-bit Arm, whose
+  constants are not checked.
+- The guard's real pseudo-terminal test runs on macOS again, with a
+  watchdog that fails it in a minute, naming the step, if it hangs.
+  `scripts/bsd-smoke.sh` kills a run that hangs, and checks input
+  through `/dev/tty`.
+
 ## [0.0.8] - 2026-11-28
 
 ### Added

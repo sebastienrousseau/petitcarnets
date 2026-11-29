@@ -88,12 +88,14 @@ fn step(n: u32) {
 /// Ends the process, naming the step, if the guard test has not reached
 /// step 99 within a minute: a hang fails fast instead of holding CI.
 fn watchdog() {
+    use std::io::Write as _;
     let _ = std::thread::spawn(|| {
         let start = std::time::Instant::now();
         while STEP.load(std::sync::atomic::Ordering::SeqCst) != 99 {
             if start.elapsed() > std::time::Duration::from_secs(60) {
                 let at = STEP.load(std::sync::atomic::Ordering::SeqCst);
-                eprintln!("the guard test hung after step {at}");
+                // Straight to stderr: the harness captures eprintln!.
+                let _ = writeln!(io::stderr(), "the guard test hung after step {at}");
                 std::process::exit(2);
             }
             std::thread::sleep(std::time::Duration::from_millis(50));
@@ -121,6 +123,15 @@ fn a_guard_drives_a_real_terminal_and_gives_it_back() {
     let hook = std::panic::take_hook();
     let guard = TerminalGuard::enter(s, s).unwrap();
     step(2);
+    assert!(
+        TerminalGuard::enter(s, s).is_err(),
+        "a second guard would lose the first's saved mode"
+    );
+    assert_eq!(
+        sys::get_mode(s).unwrap(),
+        sys::make_raw(&before),
+        "untouched"
+    );
     let raw = sys::get_mode(s).unwrap();
     assert_ne!(raw, before, "raw mode is on");
     assert_eq!(raw, sys::make_raw(&before));
