@@ -65,6 +65,12 @@ Adapted rather than ported:
 | --- | --- | --- |
 | query-term | [examples/query-term.rs](../examples/query-term.rs) | One key per question instead of typed escape sequences (`tests/golden.rs`: `query_term_prints_each_reply`; `scripts/pty-smoke.sh`: `replies`) |
 
+Original to petitcarnets, not ports of a Go example:
+
+| Example | What it shows | Tests |
+| --- | --- | --- |
+| [examples/notes.rs](../examples/notes.rs) | A text area, a viewport over a long rendered guide and a progress bar following an export task, composed with `Cmd::map` and `Msg::route`, each with Bubbles' default key map and the focused one's help | `tests/bubbles_examples.rs` (`tests/bubbles_examples/notes.rs`): `notes_types_a_note_over_several_lines_with_wide_characters` and four more |
+
 The differences worth knowing, each said in the example's header:
 
 - `simple`, `sequence`: Go's commands sleep on a goroutine; here a

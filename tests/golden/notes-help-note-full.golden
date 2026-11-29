@@ -1,0 +1,24 @@
+size 60x20, alternate screen
+cursor 7,1 shown, style 1
+modes 25 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------
+Note  line 1 of 1
+┃   1 ?
+┃
+┃
+┃
+┃
+
+Guide  0%
+Keeping a notebook
+
+A notebook is a small thing to carry and a large thing to ke
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+Not exported yet.
+
+up    previous line         alt+left  word backward …
+down  next line             alt+right word forward
+left  character backward    home      line start
+right character forward     end       line end

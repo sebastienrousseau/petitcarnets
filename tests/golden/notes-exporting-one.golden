@@ -1,0 +1,24 @@
+size 60x20, alternate screen
+cursor 11,5 shown, style 1
+modes 25 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------
+Note  line 5 of 5
+┃   1 first
+┃   2 second
+┃   3 third
+┃   4 fourth
+┃   5 fifth
+
+Guide  0%
+Keeping a notebook
+
+A notebook is a small thing to carry and a large thing to ke
+
+Before you start
+
+
+▌▌▌▌▌▌░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  11%
+Exporting: 1 of 5 lines
+
+enter insert newline • alt+right word forward • tab switch

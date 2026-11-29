@@ -1,0 +1,24 @@
+size 60x20, alternate screen
+cursor 11,5 shown, style 1
+modes 25 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------
+Note  line 5 of 5
+┃   1 first
+┃   2 second
+┃   3 third
+┃   4 fourth
+┃   5 fifth
+
+Guide  100%
+
+  │ first
+  │ second
+  │ third
+  │ fourth
+  │ fifth
+
+▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌▌ 100%
+Exported 5 lines into the guide.
+
+enter insert newline • alt+right word forward • tab switch

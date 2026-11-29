@@ -115,6 +115,10 @@ required-features = ["bubbles"]
 name = "set-terminal-color"
 required-features = ["bubbles"]
 
+[[example]]
+name = "notes"
+required-features = ["bubbles"]
+
 [[test]]
 name = "bubbles"
 required-features = ["bubbles"]
