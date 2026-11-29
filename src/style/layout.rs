@@ -169,6 +169,8 @@ pub fn truncate_with(text: &str, columns: usize, tail: &str) -> String {
 /// ```
 /// assert_eq!(petitcarnets::style::cut("ab字cd", 1, 4), "b字");
 /// assert_eq!(petitcarnets::style::cut("ab字cd", 3, 6), "字c");
+/// // A style's reset is kept, so it ends where the text does.
+/// assert_eq!(petitcarnets::style::cut("\x1b[1mabc\x1b[0m", 1, 5), "\x1b[1mbc\x1b[0m");
 /// ```
 #[must_use]
 pub fn cut(text: &str, left: usize, right: usize) -> String {
@@ -186,7 +188,13 @@ pub fn cut(text: &str, left: usize, right: usize) -> String {
             _ => out.push_str(raw),
         }
     }
-    let cut = truncate(&out, right.saturating_sub(left));
+    let room = right.saturating_sub(left);
+    if width(&out) <= room {
+        // Nothing past the right edge: the text's own sequences, its
+        // closing reset among them, stay as they are.
+        return out;
+    }
+    let cut = truncate(&out, room);
     cut.strip_suffix("\x1b[0m")
         .map_or_else(|| cut.clone(), str::to_string)
 }

@@ -107,6 +107,40 @@ fn guide_rows(test: &TestProgram<Model>) -> String {
         .collect()
 }
 
+/// Checks that only the guide's heading rows are styled: a heading's
+/// style ends with its line, scrolled sideways or not.
+fn assert_only_headings_styled(test: &TestProgram<Model>, when: &str) {
+    let top = u16::try_from(notes::EDITOR_HEIGHT + 3).unwrap();
+    let rows = u16::try_from(test.model().guide.height()).unwrap();
+    let mut headings = 0;
+    for y in top..top + rows {
+        let row = test.screen().row_text(y);
+        let styled: Vec<u16> = (0..W)
+            .filter(|&x| !test.screen().cell(x, y).unwrap().style().is_empty())
+            .collect();
+        let heading = notes::GUIDE
+            .lines()
+            .filter_map(|l| l.strip_prefix("## ").or_else(|| l.strip_prefix("# ")))
+            .any(|h| h.contains(row.trim()) && !row.trim().is_empty());
+        if heading {
+            headings += 1;
+            assert!(styled.contains(&0), "{when}: {row:?} is a heading");
+        } else {
+            assert!(styled.is_empty(), "{when}: {row:?} styled at {styled:?}");
+        }
+    }
+    assert!(headings > 0, "{when}: a heading shows");
+}
+
+#[test]
+fn notes_ends_each_heading_style_with_its_line() {
+    let mut test = start();
+    assert_only_headings_styled(&test, "at the top");
+    test.press(Key::new(KeyCode::Tab));
+    test.type_text("l");
+    assert_only_headings_styled(&test, "scrolled right");
+}
+
 #[test]
 fn notes_scrolls_the_guide_by_every_key_of_the_viewport_key_map() {
     let mut test = start();
