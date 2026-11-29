@@ -453,11 +453,10 @@ pub(crate) fn stop_process_group() -> io::Result<()> {
     Ok(())
 }
 
-/// A test pseudo-terminal, opened with the POSIX calls (for the guard's
-/// test, which runs on Linux and FreeBSD).
-#[cfg(all(test, any(target_os = "linux", target_os = "freebsd")))]
+/// A test pseudo-terminal, opened with the POSIX calls.
+#[cfg(test)]
 mod pty;
-#[cfg(all(test, any(target_os = "linux", target_os = "freebsd")))]
+#[cfg(test)]
 pub(crate) use pty::open_pty;
 
 #[cfg(test)]

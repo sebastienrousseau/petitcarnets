@@ -33,14 +33,29 @@ in_pty() {
   fi
 }
 
-# run NAME EXAMPLE EXPECTED_EXIT FEEDER: runs EXAMPLE with FEEDER's
-# output as its keyboard, and checks the exit and the terminal after.
+# How long one run may take before it counts as hung.
+LIMIT=30
+
+# run NAME EXAMPLE EXPECTED_EXIT FEEDER [REDIRECT]: runs EXAMPLE with
+# FEEDER's output as its keyboard (REDIRECT, such as '< /dev/null',
+# makes it find the keyboard through /dev/tty), and checks the exit and
+# the terminal after. A run still going after LIMIT seconds is killed.
 run() {
-  local name="$1" example="$2" expected="$3" feeder="$4"
+  local name="$1" example="$2" expected="$3" feeder="$4" redirect="${5:-}"
   local log="$dir/$name.log"
   "$feeder" "$example" | in_pty "$log" \
-    "stty -g > $dir/before; ./target/debug/examples/$example; echo EXIT=\$?; stty -g > $dir/after" \
-    > /dev/null 2>&1 || true
+    "stty -g > $dir/before; ./target/debug/examples/$example $redirect; echo EXIT=\$?; stty -g > $dir/after" \
+    > /dev/null 2>&1 &
+  local job=$! waited=0
+  while kill -0 "$job" 2> /dev/null && ((waited < LIMIT * 10)); do
+    sleep 0.1; waited=$((waited + 1))
+  done
+  if kill -0 "$job" 2> /dev/null; then
+    pkill -f "target/debug/examples/$example\$" || true
+    kill "$job" 2> /dev/null || true
+    echo "FAIL $name: still running after ${LIMIT}s"; fails=$((fails + 1)); return
+  fi
+  wait "$job" || true
   local got entered left
   got="$({ grep -a -o 'EXIT=[0-9]*' "$log" || true; } | tail -1)"
   entered="$(count $'\e\\[?1049h' "$log")"
@@ -78,6 +93,7 @@ else
   echo "FAIL counter: wrong or missing final count"; fails=$((fails + 1))
 fi
 run quit lifecycle 0 press_q
+run tty-input lifecycle 0 press_q "< /dev/null"
 run ctrl-c-key lifecycle 0 press_ctrl_c
 run panic-in-update lifecycle 101 press_p
 run sigint lifecycle 130 sigint
