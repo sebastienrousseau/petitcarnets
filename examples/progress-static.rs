@@ -10,7 +10,7 @@ use tea::style::{Color, Style};
 
 const PADDING: usize = 2;
 const MAX_WIDTH: usize = 80;
-const HELP: Style = Style::new().fg(Color::Rgb(0x62, 0x62, 0x62));
+const HELP: Style = Style::new().foreground(Color::Rgb(0x62, 0x62, 0x62));
 
 pub(crate) struct Model {
     pub(crate) percent: f64,

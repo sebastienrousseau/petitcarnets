@@ -9,9 +9,9 @@ use tea::bubbles::cursor::Mode;
 use tea::bubbles::textinput::{self, EchoMode};
 use tea::style::{Color, Style};
 
-const FOCUSED: Style = Style::new().fg(Color::Palette(205));
-const BLURRED: Style = Style::new().fg(Color::Palette(240));
-const CURSOR_MODE_HELP: Style = Style::new().fg(Color::Palette(244));
+const FOCUSED: Style = Style::new().foreground(Color::Palette(205));
+const BLURRED: Style = Style::new().foreground(Color::Palette(240));
+const CURSOR_MODE_HELP: Style = Style::new().foreground(Color::Palette(244));
 
 pub(crate) struct Model {
     pub(crate) focus_index: usize,

@@ -19,9 +19,9 @@ const SPINNERS: [Spinner; 9] = [
     Spinner::MONKEY,
 ];
 
-const TEXT: Style = Style::new().fg(Color::Palette(252));
-const SPINNER: Style = Style::new().fg(Color::Palette(69));
-const HELP: Style = Style::new().fg(Color::Palette(241));
+const TEXT: Style = Style::new().foreground(Color::Palette(252));
+const SPINNER: Style = Style::new().foreground(Color::Palette(69));
+const HELP: Style = Style::new().foreground(Color::Palette(241));
 
 pub(crate) struct Model {
     pub(crate) index: usize,

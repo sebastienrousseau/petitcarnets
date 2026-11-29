@@ -10,7 +10,7 @@ use tea::style::{Border, Color, Style};
 
 const BASE: Style = Style::new()
     .border(Border::NORMAL)
-    .border_fg(Color::Palette(240));
+    .border_foreground(Color::Palette(240));
 
 /// Rank, city, country and population.
 const CITIES: [[&str; 4]; 100] = [
@@ -143,8 +143,10 @@ pub(crate) fn initial_model() -> Model {
             .padding(0, 1)
             .border(Border::NORMAL)
             .border_sides([false, false, true, false])
-            .border_fg(Color::Palette(240)),
-        selected: Style::new().fg(Color::Palette(229)).bg(Color::Palette(57)),
+            .border_foreground(Color::Palette(240)),
+        selected: Style::new()
+            .foreground(Color::Palette(229))
+            .background(Color::Palette(57)),
         ..defaults
     });
     Model { table: t }

@@ -29,8 +29,8 @@ pub(crate) fn new_model() -> Model {
 impl Model {
     fn update_styles(&mut self, is_dark: bool) {
         let (active, inactive) = if is_dark { (252, 238) } else { (235, 250) };
-        self.paginator.active_dot = Style::new().fg(Color::Palette(active)).paint("•");
-        self.paginator.inactive_dot = Style::new().fg(Color::Palette(inactive)).paint("•");
+        self.paginator.active_dot = Style::new().foreground(Color::Palette(active)).paint("•");
+        self.paginator.inactive_dot = Style::new().foreground(Color::Palette(inactive)).paint("•");
     }
 }
 

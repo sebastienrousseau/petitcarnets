@@ -148,7 +148,7 @@ a `tea::Sender`.
 | `.event_channel_buffer(n)` | not ported: the channel is unbounded |
 | `.memory_monitoring(true)` | not ported |
 | `.with_environment(map)`: variables for children of `exec_process` | different meaning: petitcarnets' `.with_environment(env)` is the environment colours and terminal features are detected from (Bubble Tea's `WithEnvironment`); give a child its variables with `Command::env` |
-| (none) | `.with_color_profile(p)`, `.without_suspend()`, `.with_accessible(on)` |
+| (none) | `.with_color_profile(p)`, `.with_suspend(false)`, `.with_accessible(on)` |
 
 | bubbletea-rs `Program` | petitcarnets |
 | --- | --- |
@@ -191,7 +191,7 @@ into a task's closure as blocking code.
 | `every(d, f)`: keeps firing until cancelled | `tea::every(d, f)`: fires once, on the next multiple of `d` on the clock, as in Bubble Tea; return it again to keep going |
 | `every_with_id(d, f)`, `cancel_timer(id)`, `cancel_all_timers()` | not needed: a timer that is not returned again stops |
 | `window_size()` | `tea::request_window_size()`; `tea::Msg::WindowSize` also arrives at the start and on every resize |
-| `exec_process(cmd, \|output\| ...)`: runs the command with its output captured | `tea::Cmd::task(move \|\| Msg::Done(cmd.output()))` for captured output; `tea::exec(cmd, f)` hands the terminal to the child (an editor, a shell) and takes it back |
+| `exec_process(cmd, \|output\| ...)`: runs the command with its output captured | `tea::Cmd::task(move \|\| Msg::Done(cmd.output()))` for captured output; `tea::exec(cmd, f)` hands the terminal to the child (an editor, a shell) and takes it back. petitcarnets' own `tea::exec_process(c, f)` is not this: it is Bubble Tea's `tea.Exec`, which hands the terminal to any `tea::ExecCommand` |
 | `enter_alt_screen()`, `exit_alt_screen()` | `view.with_alt_screen(on)` |
 | `enable_mouse_cell_motion()`, `enable_mouse_all_motion()`, `disable_mouse()` | `view.with_mouse_mode(...)` |
 | `enable_report_focus()`, `disable_report_focus()` | `view.with_report_focus(on)` |
@@ -227,14 +227,14 @@ a key compares with the name Bubble Tea gives it.
 | `KeyCode::Char(' ')` | `"space"` |
 | `KeyCode::PageUp`, `PageDown`, `Home`, `End` | `"pgup"`, `"pgdown"`, `"home"`, `"end"` |
 | `KeyCode::F(1)` | `"f1"` |
-| (a key's release) | `tea::Msg::KeyRelease(k)`, with `KeyboardEnhancements::new().report_event_types()` |
+| (a key's release) | `tea::Msg::KeyRelease(k)`, with `KeyboardEnhancements::new().report_event_types(true)` |
 | several names at once | `k.matches_any(&["q", "esc"])` |
 | the parts of a key | `k.code` (`tea::KeyCode`), `k.mods` (`tea::KeyMod`), `k.text` |
 | `MouseMsg { button: MouseEventKind::Down(b), .. }` | `tea::Msg::MouseClick(m)` |
 | `MouseEventKind::Up(b)` | `tea::Msg::MouseRelease(m)` |
 | `MouseEventKind::Drag(b)`, `Moved` | `tea::Msg::MouseMotion(m)` |
 | `MouseEventKind::ScrollUp`, `ScrollDown`, `ScrollLeft`, `ScrollRight` | `tea::Msg::MouseWheel(m)`, `m.button` being `MouseButton::WheelUp` and the rest |
-| `MouseMsg { x, y, modifiers, .. }` | `tea::Mouse { x, y, button, mods }` |
+| `MouseMsg { x, y, modifiers, .. }` | `tea::Mouse`, with the fields `x`, `y`, `button`, `mods`; build one with `tea::Mouse::new(x, y, button).with_mods(mods)` |
 | `PasteMsg(String)` | `tea::Msg::Paste(String)` |
 | `FocusMsg`, `BlurMsg` | `tea::Msg::Focus`, `tea::Msg::Blur` |
 | `WindowSizeMsg { width, height }` | `tea::Msg::WindowSize(tea::Size { width, height })` |

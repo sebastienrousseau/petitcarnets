@@ -450,7 +450,6 @@ impl Model {
 /// p.advance(Duration::from_millis(600));
 /// assert!(p.model().0.is_blinked, "blinking, so off after 530 ms");
 /// ```
-#[must_use]
 pub fn blink() -> Cmd<Msg> {
     super::now(Msg::InitialBlink)
 }

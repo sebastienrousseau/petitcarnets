@@ -53,7 +53,6 @@ use std::process::{Command, ExitStatus};
 /// test.type_text("e");
 /// assert_eq!(test.final_model().0, Some(true));
 /// ```
-#[must_use]
 pub fn exec<M>(
     command: Command,
     done: impl FnOnce(io::Result<ExitStatus>) -> M + Send + 'static,
@@ -92,7 +91,41 @@ impl ExecCommand for Command {
 /// Runs `command` in the terminal as [`exec`] runs a [`Command`], then
 /// sends `done(result)`: Bubble Tea's `tea.Exec`, for anything that
 /// needs the terminal to itself.
-#[must_use]
+///
+/// ```
+/// use petitcarnets as tea;
+///
+/// struct Task;
+///
+/// impl tea::ExecCommand for Task {
+///     fn run(&mut self) -> std::io::Result<()> {
+///         Ok(())
+///     }
+/// }
+///
+/// struct App(Option<bool>);
+///
+/// impl tea::Model for App {
+///     type Msg = std::io::Result<()>;
+///     fn update(&mut self, msg: tea::Msg<Self::Msg>) -> tea::Cmd<Self::Msg> {
+///         match msg {
+///             tea::Msg::KeyPress(k) if k == "x" => tea::exec_command(Task, |r| r),
+///             tea::Msg::App(result) => {
+///                 self.0 = Some(result.is_ok());
+///                 tea::quit()
+///             }
+///             _ => tea::Cmd::none(),
+///         }
+///     }
+///     fn view(&self) -> tea::View {
+///         "x: run".into()
+///     }
+/// }
+///
+/// let mut test = tea::testing::TestProgram::new(App(None), 20, 2);
+/// test.type_text("x");
+/// assert_eq!(test.final_model().0, Some(true));
+/// ```
 pub fn exec_command<M>(
     command: impl ExecCommand + 'static,
     done: impl FnOnce(io::Result<()>) -> M + Send + 'static,
@@ -110,8 +143,7 @@ pub fn exec_command<M>(
 /// [`Msg::Resume`](crate::Msg::Resume). Bubble Tea's `tea.Suspend`.
 ///
 /// Ctrl-Z does this by default; see
-/// [`Program::without_suspend`](crate::Program::without_suspend).
-#[must_use]
+/// [`Program::with_suspend`](crate::Program::with_suspend).
 pub const fn suspend<M>() -> Cmd<M> {
     Cmd(Inner::Handover(Handover::Suspend))
 }
@@ -126,7 +158,6 @@ pub const fn suspend<M>() -> Cmd<M> {
 /// belongs to the program's thread, so this is a command, run in program
 /// order: `sequence([release_terminal(), Cmd::task(work),
 /// restore_terminal()])` runs `work` with the terminal to itself.
-#[must_use]
 pub const fn release_terminal<M>() -> Cmd<M> {
     Cmd(Inner::Handover(Handover::Release))
 }
@@ -135,7 +166,6 @@ pub const fn release_terminal<M>() -> Cmd<M> {
 /// mode on again, the whole frame drawn again. Bubble Tea's
 /// `Program.RestoreTerminal`. Does nothing if the terminal is not
 /// released.
-#[must_use]
 pub const fn restore_terminal<M>() -> Cmd<M> {
     Cmd(Inner::Handover(Handover::Restore))
 }
@@ -145,7 +175,6 @@ pub const fn restore_terminal<M>() -> Cmd<M> {
 /// `tea.Repaint` (its issue #1808). Unlike [`clear_screen`](crate::clear_screen)
 /// it enters the alternate screen again if something left it, and
 /// redraws even when the view has not changed.
-#[must_use]
 pub const fn repaint<M>() -> Cmd<M> {
     Cmd(Inner::Output(Output::Repaint))
 }

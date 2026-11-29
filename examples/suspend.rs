@@ -1,6 +1,6 @@
 //! Suspending and resuming: Bubble Tea's `suspend` example. Ctrl-Z
 //! suspends the program, as in any shell program (here by default; see
-//! `Program::without_suspend`), and `fg` brings it back; ctrl+c
+//! `Program::with_suspend`), and `fg` brings it back; ctrl+c
 //! interrupts, q or esc quits.
 //!
 //! `cargo run --example suspend`

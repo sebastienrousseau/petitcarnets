@@ -41,7 +41,6 @@ impl Model {
     /// test.advance(Duration::from_secs(1));
     /// assert_eq!(test.model().0.view(), "1s");
     /// ```
-    #[must_use]
     pub fn start(&self) -> Cmd<Msg> {
         self.start_stop(true)
     }
@@ -78,7 +77,6 @@ impl Model {
     /// test.advance(Duration::from_secs(5));
     /// assert_eq!(test.model().0.view(), "3s");
     /// ```
-    #[must_use]
     pub fn stop(&self) -> Cmd<Msg> {
         self.start_stop(false)
     }
@@ -116,7 +114,6 @@ impl Model {
     /// test.press(tea::Key::char('s'));
     /// assert!(test.model().0.running());
     /// ```
-    #[must_use]
     pub fn toggle(&self) -> Cmd<Msg> {
         self.start_stop(!self.running())
     }

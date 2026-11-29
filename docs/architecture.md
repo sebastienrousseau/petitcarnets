@@ -95,7 +95,7 @@ Each turn of `Loop::run` is a `step` then a `wait`:
 `translateInputEvent` does, plus the signals: `SIGINT` is `Interrupt`,
 `SIGTERM` is `Quit`, `SIGTSTP` is a suspend, and `SIGCONT` after a stop
 from outside is `Handover::Continue`. Ctrl-Z becomes a suspend unless
-the program was built with `without_suspend`.
+the program was built with `with_suspend(false)`.
 
 A graceful end (quit or interrupt) draws the last frame, reads the
 replies still due, and calls `Renderer::finish`; a kill or a panic calls

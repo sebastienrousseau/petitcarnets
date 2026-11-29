@@ -284,7 +284,7 @@ impl Model {
             Mode::Static
         };
         if self.flags.get(USE_VIRTUAL_CURSOR) {
-            self.virtual_cursor.style = Style::new().fg(c.color);
+            self.virtual_cursor.style = Style::new().foreground(c.color);
             if c.blink && !c.blink_speed.is_zero() {
                 self.virtual_cursor.blink_speed = c.blink_speed;
             }
@@ -472,7 +472,6 @@ impl Model {
 /// p.advance(Duration::from_millis(600));
 /// assert_ne!(p.model().0.view(), shown, "the cursor blinked off");
 /// ```
-#[must_use]
 pub fn blink() -> Cmd<Msg> {
     cursor::blink()
 }

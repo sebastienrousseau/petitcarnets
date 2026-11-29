@@ -36,7 +36,7 @@ pub(crate) fn initial_model() -> Model {
         viewport: vp,
         messages: Vec::new(),
         textarea: ta,
-        sender_style: Style::new().fg(Color::Ansi(5)),
+        sender_style: Style::new().foreground(Color::Ansi(5)),
     }
 }
 

@@ -1,41 +1,41 @@
-//! Colour and emphasis: the foreground and the background, bold, dim,
+//! Colour and emphasis: the foreground and the background, bold, faint,
 //! italic, underline and reverse, and inheriting or dropping them.
 
 use super::{BOLD, Color, DIM, ITALIC, REVERSE, Style, UNDERLINE};
 
 impl Style {
-    /// With this text colour.
+    /// With this text colour, as Lip Gloss's `Foreground`.
     ///
     /// ```
     /// use petitcarnets as tea;
     /// use tea::style::{Color, Style};
     ///
-    /// let red = Style::new().fg(Color::Rgb(255, 0, 0));
+    /// let red = Style::new().foreground(Color::Rgb(255, 0, 0));
     /// assert_eq!(red.paint("hi"), "\x1b[38;2;255;0;0mhi\x1b[0m");
     /// ```
     #[must_use]
-    pub const fn fg(mut self, color: Color) -> Self {
+    pub const fn foreground(mut self, color: Color) -> Self {
         self.fg = Some(color);
         self
     }
 
-    /// With this background colour.
+    /// With this background colour, as Lip Gloss's `Background`.
     ///
     /// ```
     /// use petitcarnets as tea;
     /// use tea::style::{Color, Style};
     ///
     /// assert_eq!(
-    ///     Style::new().bg(Color::BLUE).paint("hi"),
+    ///     Style::new().background(Color::BLUE).paint("hi"),
     ///     "\x1b[44mhi\x1b[0m"
     /// );
     /// assert_eq!(
-    ///     Style::new().bg(Color::Ansi(9)).paint("hi"),
+    ///     Style::new().background(Color::Ansi(9)).paint("hi"),
     ///     "\x1b[101mhi\x1b[0m"
     /// );
     /// ```
     #[must_use]
-    pub const fn bg(mut self, color: Color) -> Self {
+    pub const fn background(mut self, color: Color) -> Self {
         self.bg = Some(color);
         self
     }
@@ -55,18 +55,18 @@ impl Style {
         self.with(BOLD, on)
     }
 
-    /// Dimmed: Lip Gloss's `Faint` when `on`, as Lip Gloss's `Faint(on)`;
+    /// Faint (dimmed) when `on`, as Lip Gloss's `Faint(on)`;
     /// `false` turns it off, and [`Style::inherit`] then leaves it off.
     ///
     /// ```
     /// use petitcarnets as tea;
     /// use tea::style::Style;
     ///
-    /// assert_eq!(Style::new().dim(true).paint("hi"), "\x1b[2mhi\x1b[0m");
-    /// assert_eq!(Style::new().dim(true).dim(false).paint("hi"), "hi");
+    /// assert_eq!(Style::new().faint(true).paint("hi"), "\x1b[2mhi\x1b[0m");
+    /// assert_eq!(Style::new().faint(true).faint(false).paint("hi"), "hi");
     /// ```
     #[must_use]
-    pub const fn dim(self, on: bool) -> Self {
+    pub const fn faint(self, on: bool) -> Self {
         self.with(DIM, on)
     }
 
@@ -134,10 +134,10 @@ impl Style {
     /// use petitcarnets as tea;
     /// use tea::style::{Color, Style};
     ///
-    /// let base = Style::new().fg(Color::RED).italic(true).padding(0, 1);
+    /// let base = Style::new().foreground(Color::RED).italic(true).padding(0, 1);
     /// let style = Style::new().bold(true).inherit(base);
     /// assert_eq!(style.render("hi"), "\x1b[1;3;31mhi\x1b[0m");
-    /// let green = Style::new().fg(Color::GREEN).inherit(base);
+    /// let green = Style::new().foreground(Color::GREEN).inherit(base);
     /// assert_eq!(green.paint("hi"), "\x1b[3;32mhi\x1b[0m");
     /// let upright = Style::new().italic(false).inherit(base);
     /// assert_eq!(upright.paint("hi"), "\x1b[31mhi\x1b[0m");
@@ -175,5 +175,59 @@ impl Style {
     pub const fn plain(mut self) -> Self {
         self.frame = Self::new().frame;
         self
+    }
+}
+
+/// The names this crate used before 0.0.9, kept for one release.
+impl Style {
+    /// Renamed to [`Style::foreground`], as Lip Gloss names it.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::style::{Color, Style};
+    ///
+    /// assert_eq!(Style::new().fg(Color::RED), Style::new().foreground(Color::RED));
+    /// ```
+    #[must_use]
+    #[deprecated(
+        since = "0.0.9",
+        note = "renamed to foreground, as Lip Gloss/Bubble Tea names it"
+    )]
+    pub const fn fg(self, color: Color) -> Self {
+        self.foreground(color)
+    }
+
+    /// Renamed to [`Style::background`], as Lip Gloss names it.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::style::{Color, Style};
+    ///
+    /// assert_eq!(Style::new().bg(Color::BLUE), Style::new().background(Color::BLUE));
+    /// ```
+    #[must_use]
+    #[deprecated(
+        since = "0.0.9",
+        note = "renamed to background, as Lip Gloss/Bubble Tea names it"
+    )]
+    pub const fn bg(self, color: Color) -> Self {
+        self.background(color)
+    }
+
+    /// Renamed to [`Style::faint`], as Lip Gloss names it.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::style::Style;
+    ///
+    /// assert_eq!(Style::new().dim(true), Style::new().faint(true));
+    /// ```
+    #[must_use]
+    #[deprecated(
+        since = "0.0.9",
+        note = "renamed to faint, as Lip Gloss/Bubble Tea names it"
+    )]
+    pub const fn dim(self, on: bool) -> Self {
+        self.faint(on)
     }
 }

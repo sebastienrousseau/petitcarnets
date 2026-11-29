@@ -18,6 +18,69 @@ exactly 0.0.1 above the previous one.
   checks it matches crates.io's checksum byte for byte, and attests it.
   Check a download with `gh attestation verify petitcarnets-<version>.crate
   --repo sebastienrousseau/petitcarnets`.
+- Builders for the structs that are now `#[non_exhaustive]`, so code
+  outside the crate can still make one: `Mouse::new(x, y, button)` and
+  `.with_mods(mods)`; `KeyboardEnhancementsReport::new(flags)`; and, on
+  `Key`, `.with_text(s)`, `.with_shifted_code(c)`, `.with_base_code(c)`
+  and `.with_repeat(on)` beside `Key::new`, `Key::char`, `Key::ctrl` and
+  `.with_mods`. `Cursor::new` with its `with_` methods and
+  `ProgressBar::new` already were.
+- `Program::with_suspend(on)`: Ctrl-Z suspends when `on` (the default,
+  as before), and reaches the model as `"ctrl+z"` with `false`.
+- `docs/go-to-rust.md` has a Lip Gloss section: each Go `Style` method
+  and its `tea::style` name, the renames below, and the Lip Gloss
+  methods not provided.
+
+### Changed
+
+- Breaking: these enums are `#[non_exhaustive]`, so new variants can
+  come in a patch release: `ReportedMode`, `ModeSetting`,
+  `ColorProfile`, `style::Color`, `CursorShape`, `ProgressBarState`,
+  `MouseButton`, `MouseMode`, `ClipboardSelection`, `ColorScheme` and
+  `WidthMethod`. To migrate, add a `_ =>` arm to a `match` on one
+  outside the crate.
+- Breaking: the structs with public fields `Key`, `Cursor`,
+  `KeyboardEnhancementsReport`, `Mouse` and `ProgressBar` are
+  `#[non_exhaustive]`: their fields can still be read and assigned,
+  but not written as a struct literal or matched without `..`. To
+  migrate, build one with its constructor and builders, such as
+  `Mouse::new(3, 1, MouseButton::Left).with_mods(KeyMod::CTRL)` for
+  `Mouse { x: 3, y: 1, button: MouseButton::Left, mods: KeyMod::CTRL }`,
+  and add `..` to a pattern.
+- Breaking: the `KeyboardEnhancements` setters take a `bool`, as the
+  `Style` setters have since 0.0.8: `report_event_types(on)`,
+  `report_alternate_keys(on)`, `report_all_keys_as_escape_codes(on)`
+  and `report_associated_text(on)`; `false` clears the flag. To
+  migrate, replace `.report_event_types()` with
+  `.report_event_types(true)` (and the same for the others).
+- Breaking: `Cursor::style()`, the DECSCUSR number (Go's unexported
+  `encodeCursorStyle`), is no longer public. To migrate, read
+  `cursor.shape` and `cursor.blink`; in tests,
+  `test.screen().cursor_style()` gives what the terminal was sent.
+- Breaking: `Sender::send` returns `bool`: `true` when the message was
+  queued (the program is running, or has not started yet), `false` when
+  the program has stopped and the message was dropped, which used to
+  happen silently. A thread feeding a program can stop on `false`, as
+  `examples/send-msg.rs` now does. To migrate, nothing, unless a lint
+  such as `unused_results` asks you to use or discard the result
+  (`let _ = sender.send(msg);`).
+- Breaking: `Cmd` is `#[must_use]`, so a command built and dropped (not
+  returned from `update` or `init`) warns, as does a dropped
+  `Program::new(..)` and a dropped `bool` from
+  `TestProgram::wait_for` and `wait_finished` ("false means the
+  condition never held"). To migrate, return the command, and wrap the
+  waits in `assert!(..)`.
+
+### Deprecated
+
+Each still works, calls the new name, and goes in 0.0.10:
+
+- `Style::fg`, `Style::bg`, `Style::dim` and `Style::border_fg`: renamed
+  to `foreground`, `background`, `faint` and `border_foreground`, as
+  Lip Gloss names them (`Foreground`, `Background`, `Faint`,
+  `BorderForeground`). To migrate, rename the calls; the bytes written
+  are the same.
+- `Program::without_suspend()`: use `.with_suspend(false)`.
 
 ### Fixed
 

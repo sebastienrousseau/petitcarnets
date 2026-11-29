@@ -40,7 +40,6 @@ impl Model {
     /// test.advance(Duration::from_secs(2));
     /// assert_eq!(test.model().0.view(), "2s");
     /// ```
-    #[must_use]
     pub fn start(&self) -> Cmd<Msg> {
         let (id, tag) = (self.id, self.tag);
         let start = crate::tick(Duration::ZERO, move |at| Msg::StartStop {
@@ -88,7 +87,6 @@ impl Model {
     /// assert!(!test.model().0.running());
     /// assert_eq!(test.model().0.view(), "2s");
     /// ```
-    #[must_use]
     pub fn stop(&self) -> Cmd<Msg> {
         let id = self.id;
         crate::tick(Duration::ZERO, move |at| Msg::StartStop {
@@ -134,7 +132,6 @@ impl Model {
     /// test.press(tea::Key::char('s'));
     /// assert!(test.model().0.running());
     /// ```
-    #[must_use]
     pub fn toggle(&self) -> Cmd<Msg> {
         if self.running {
             self.stop()
@@ -180,7 +177,6 @@ impl Model {
     /// test.advance(Duration::from_secs(1));
     /// assert_eq!(test.model().0.view(), "1s", "and still running");
     /// ```
-    #[must_use]
     pub fn reset(&self) -> Cmd<Msg> {
         let id = self.id;
         crate::tick(Duration::ZERO, move |at| Msg::Reset { id, at })

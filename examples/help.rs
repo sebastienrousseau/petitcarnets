@@ -60,7 +60,7 @@ pub(crate) fn new_model() -> Model {
     Model {
         keys: keys(),
         help: help::Model::new(),
-        input_style: Style::new().fg(Color::Rgb(0xFF, 0x75, 0xB7)),
+        input_style: Style::new().foreground(Color::Rgb(0xFF, 0x75, 0xB7)),
         last_key: "",
         quitting: false,
     }

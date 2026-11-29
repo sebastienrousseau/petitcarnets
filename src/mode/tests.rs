@@ -71,13 +71,15 @@ fn each_mode_has_bubble_teas_bytes() {
 fn keyboard_flags_always_disambiguate() {
     assert_eq!(KeyboardEnhancements::default().flags(), 1);
     let all = KeyboardEnhancements::new()
-        .report_event_types()
-        .report_alternate_keys()
-        .report_all_keys_as_escape_codes()
-        .report_associated_text();
+        .report_event_types(true)
+        .report_alternate_keys(true)
+        .report_all_keys_as_escape_codes(true)
+        .report_associated_text(true);
     assert_eq!(all.flags(), 31);
     assert_eq!(
-        KeyboardEnhancements::new().report_alternate_keys().flags(),
+        KeyboardEnhancements::new()
+            .report_alternate_keys(true)
+            .flags(),
         5
     );
     let report = KeyboardEnhancementsReport { flags: 3 };
@@ -242,17 +244,37 @@ fn view_colours_come_down_to_the_profile() {
 #[test]
 fn each_enhancement_sets_its_own_flag_once() {
     let e = KeyboardEnhancements::new();
-    assert_eq!(e.report_event_types().report_event_types().flags(), 3);
-    assert_eq!(e.report_all_keys_as_escape_codes().flags(), 9);
     assert_eq!(
-        e.report_all_keys_as_escape_codes()
-            .report_all_keys_as_escape_codes()
+        e.report_event_types(true).report_event_types(true).flags(),
+        3
+    );
+    assert_eq!(e.report_all_keys_as_escape_codes(true).flags(), 9);
+    assert_eq!(
+        e.report_all_keys_as_escape_codes(true)
+            .report_all_keys_as_escape_codes(true)
             .flags(),
         9
     );
     assert_eq!(
-        e.report_associated_text().report_associated_text().flags(),
+        e.report_associated_text(true)
+            .report_associated_text(true)
+            .flags(),
         17
+    );
+}
+
+#[test]
+fn an_enhancement_turned_off_clears_only_its_flag() {
+    let all = KeyboardEnhancements::new()
+        .report_event_types(true)
+        .report_alternate_keys(true);
+    assert_eq!(all.report_event_types(false).flags(), 1 | 4);
+    assert_eq!(all.report_alternate_keys(false).flags(), 1 | 2);
+    assert_eq!(
+        KeyboardEnhancements::new()
+            .report_associated_text(false)
+            .flags(),
+        1
     );
 }
 

@@ -50,7 +50,7 @@ impl tea::Model for Keys {
             self.events.join("\n  ")
         );
         tea::View::new(content)
-            .with_keyboard_enhancements(KeyboardEnhancements::new().report_event_types())
+            .with_keyboard_enhancements(KeyboardEnhancements::new().report_event_types(true))
     }
 }
 

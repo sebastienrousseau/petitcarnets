@@ -160,15 +160,15 @@ fn osc_colour(n: u8, c: Rgb) -> Vec<u8> {
 /// protocol's key disambiguation, which is always on. Bubble Tea's
 /// `KeyboardEnhancements`: where Go sets a field, as in
 /// `KeyboardEnhancements{ReportEventTypes: true}`, chain the method of
-/// the same name, as in `KeyboardEnhancements::new().report_event_types()`.
+/// the same name, as in `KeyboardEnhancements::new().report_event_types(true)`.
 ///
 /// ```
 /// use petitcarnets as tea;
 /// use tea::{KeyboardEnhancements, TerminalMode};
 ///
 /// let keys = KeyboardEnhancements::new()
-///     .report_event_types()
-///     .report_alternate_keys();
+///     .report_event_types(true)
+///     .report_alternate_keys(true);
 /// assert_eq!(keys.flags(), 1 | 2 | 4);
 /// assert_eq!(KeyboardEnhancements::default().flags(), 1);
 /// let mode = TerminalMode::KeyboardEnhancements(keys.flags());
@@ -191,32 +191,77 @@ impl KeyboardEnhancements {
     }
 
     /// Also report key repeats and releases
-    /// ([`Msg::KeyRelease`](crate::Msg::KeyRelease)). Go's
+    /// ([`Msg::KeyRelease`](crate::Msg::KeyRelease)) when `on`. Go's
     /// `ReportEventTypes`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::KeyboardEnhancements;
+    ///
+    /// let on = KeyboardEnhancements::new().report_event_types(true);
+    /// assert_eq!(on.flags(), 1 | 2);
+    /// assert_eq!(on.report_event_types(false), KeyboardEnhancements::new());
+    /// ```
     #[must_use]
-    pub const fn report_event_types(self) -> Self {
-        Self(self.0 | 2)
+    pub const fn report_event_types(self, on: bool) -> Self {
+        self.with(2, on)
     }
 
-    /// Also report the shifted key and the key on a US layout. Go's
-    /// `ReportAlternateKeys`.
+    /// Also report the shifted key and the key on a US layout when
+    /// `on`. Go's `ReportAlternateKeys`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::KeyboardEnhancements;
+    ///
+    /// let on = KeyboardEnhancements::new().report_alternate_keys(true);
+    /// assert_eq!(on.flags(), 1 | 4);
+    /// assert_eq!(on.report_alternate_keys(false), KeyboardEnhancements::new());
+    /// ```
     #[must_use]
-    pub const fn report_alternate_keys(self) -> Self {
-        Self(self.0 | 4)
+    pub const fn report_alternate_keys(self, on: bool) -> Self {
+        self.with(4, on)
     }
 
-    /// Report every key as an escape code, plain text included. Go's
-    /// `ReportAllKeysAsEscapeCodes`.
+    /// Report every key as an escape code, plain text included, when
+    /// `on`. Go's `ReportAllKeysAsEscapeCodes`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::KeyboardEnhancements;
+    ///
+    /// let on = KeyboardEnhancements::new().report_all_keys_as_escape_codes(true);
+    /// assert_eq!(on.flags(), 1 | 8);
+    /// assert_eq!(on.report_all_keys_as_escape_codes(false), KeyboardEnhancements::new());
+    /// ```
     #[must_use]
-    pub const fn report_all_keys_as_escape_codes(self) -> Self {
-        Self(self.0 | 8)
+    pub const fn report_all_keys_as_escape_codes(self, on: bool) -> Self {
+        self.with(8, on)
     }
 
-    /// With all keys as escape codes, report the text keys type. Go's
-    /// `ReportAssociatedText`.
+    /// With all keys as escape codes, report the text keys type when
+    /// `on`. Go's `ReportAssociatedText`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::KeyboardEnhancements;
+    ///
+    /// let on = KeyboardEnhancements::new().report_associated_text(true);
+    /// assert_eq!(on.flags(), 1 | 16);
+    /// assert_eq!(on.report_associated_text(false), KeyboardEnhancements::new());
+    /// ```
     #[must_use]
-    pub const fn report_associated_text(self) -> Self {
-        Self(self.0 | 16)
+    pub const fn report_associated_text(self, on: bool) -> Self {
+        self.with(16, on)
+    }
+
+    /// With the flag `bit` set when `on`, cleared when not.
+    const fn with(self, bit: u8, on: bool) -> Self {
+        if on {
+            Self(self.0 | bit)
+        } else {
+            Self(self.0 & !bit)
+        }
     }
 
     /// The kitty protocol flags: 1 (disambiguate) always, plus 2, 4, 8
@@ -234,19 +279,34 @@ impl KeyboardEnhancements {
 /// use petitcarnets as tea;
 /// use tea::KeyboardEnhancementsReport;
 ///
-/// let report = KeyboardEnhancementsReport { flags: 1 | 2 };
+/// let report = KeyboardEnhancementsReport::new(1 | 2);
 /// assert!(report.supports_key_disambiguation());
 /// assert!(report.supports_event_types());
 /// assert!(!report.supports_alternate_keys());
-/// assert!(!KeyboardEnhancementsReport { flags: -1 }.supports_key_disambiguation());
+/// assert!(!KeyboardEnhancementsReport::new(-1).supports_key_disambiguation());
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct KeyboardEnhancementsReport {
     /// The kitty protocol flags in force; -1 when the reply had none.
     pub flags: i32,
 }
 
 impl KeyboardEnhancementsReport {
+    /// A report of the kitty protocol `flags` in force; -1 when the
+    /// reply had none.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::KeyboardEnhancementsReport;
+    ///
+    /// assert_eq!(KeyboardEnhancementsReport::new(3).flags, 3);
+    /// ```
+    #[must_use]
+    pub const fn new(flags: i32) -> Self {
+        Self { flags }
+    }
+
     /// Whether keys are disambiguated: any flag at all.
     #[must_use]
     pub const fn supports_key_disambiguation(self) -> bool {
@@ -312,6 +372,7 @@ impl KeyboardEnhancementsReport {
 /// assert_eq!(test.model().0.last(), Some(&report));
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ReportedMode {
     /// A DEC private mode, such as 2004 for bracketed paste.
     Dec(u32),
@@ -330,6 +391,7 @@ pub enum ReportedMode {
 /// assert_eq!(u8::from(ModeSetting::PermanentlyReset), 4);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ModeSetting {
     /// The terminal does not know the mode.
     NotRecognized,

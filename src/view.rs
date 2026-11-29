@@ -71,8 +71,11 @@ pub struct View {
     /// Whether to receive [`Msg::Focus`](crate::Msg::Focus) and
     /// [`Msg::Blur`](crate::Msg::Blur).
     pub report_focus: bool,
-    /// Turns bracketed paste off, so pasted text arrives as keys. It is
-    /// on by default, as in Bubble Tea.
+    /// Turns bracketed paste off when `true`, so pasted text arrives as
+    /// keys. Bubble Tea's `DisableBracketedPasteMode`, inverted as Go
+    /// has it: `false` (the default) means bracketed paste is on.
+    /// [`View::with_bracketed_paste`] takes the opposite sense,
+    /// `with_bracketed_paste(false)` setting this field to `true`.
     pub disable_bracketed_paste_mode: bool,
     /// Keyboard enhancements to ask for. Key disambiguation (the kitty
     /// protocol's first flag) is always asked for, as in Bubble Tea.
@@ -150,7 +153,19 @@ impl View {
         self
     }
 
-    /// The same view with bracketed paste on (the default) or off.
+    /// The same view with bracketed paste on (`true`, the default) or
+    /// off. Note the sense: this sets the field
+    /// [`disable_bracketed_paste_mode`](View::disable_bracketed_paste_mode)
+    /// to `!on`, so `with_bracketed_paste(false)` is Go's
+    /// `DisableBracketedPasteMode = true`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    ///
+    /// let view = tea::View::new("hi").with_bracketed_paste(false);
+    /// assert!(view.disable_bracketed_paste_mode);
+    /// assert!(!tea::View::new("hi").disable_bracketed_paste_mode, "on by default");
+    /// ```
     #[must_use]
     pub fn with_bracketed_paste(mut self, on: bool) -> Self {
         self.disable_bracketed_paste_mode = !on;
@@ -183,13 +198,12 @@ impl From<&str> for View {
 /// use petitcarnets as tea;
 /// use tea::{Cursor, CursorShape};
 ///
-/// assert_eq!(Cursor::new(0, 0).with_shape(CursorShape::Bar).style(), 5);
-/// assert_eq!(
-///     Cursor::new(0, 0).with_shape(CursorShape::Underline).style(),
-///     3
-/// );
+/// assert_eq!(CursorShape::default(), CursorShape::Block);
+/// let bar = Cursor::new(0, 0).with_shape(CursorShape::Bar);
+/// assert_eq!(bar.shape, CursorShape::Bar);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub enum CursorShape {
     /// A block.
     #[default]
@@ -231,6 +245,7 @@ pub enum CursorShape {
 /// assert_eq!(test.screen().cursor_style(), 6);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Cursor {
     /// The column, from 0.
     pub x: u16,
@@ -246,7 +261,20 @@ pub struct Cursor {
 
 impl Cursor {
     /// A blinking block at column `x` of row `y`, in the terminal's
-    /// colour. Bubble Tea's `tea.NewCursor`.
+    /// colour. Bubble Tea's `tea.NewCursor`. The way to build one: the
+    /// struct is `#[non_exhaustive]`, and the `with_` methods set the rest.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{Cursor, CursorShape, Rgb};
+    ///
+    /// let c = Cursor::new(3, 1)
+    ///     .with_shape(CursorShape::Underline)
+    ///     .with_blink(false)
+    ///     .with_color(Rgb { r: 255, g: 0, b: 0 });
+    /// assert_eq!((c.x, c.y, c.shape, c.blink), (3, 1, CursorShape::Underline, false));
+    /// assert_eq!(c.color, Some(Rgb { r: 255, g: 0, b: 0 }));
+    /// ```
     #[must_use]
     pub const fn new(x: u16, y: u16) -> Self {
         Self {
@@ -282,8 +310,7 @@ impl Cursor {
     /// The DECSCUSR value for the shape: 1 and 2 a blinking or steady
     /// block, 3 and 4 an underline, 5 and 6 a bar. Go's
     /// `encodeCursorStyle`.
-    #[must_use]
-    pub const fn style(&self) -> u8 {
+    pub(crate) const fn style(&self) -> u8 {
         let base = match self.shape {
             CursorShape::Block => 1,
             CursorShape::Underline => 3,
@@ -307,6 +334,7 @@ impl Cursor {
 /// assert_eq!(ProgressBarState::default(), ProgressBarState::None);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub enum ProgressBarState {
     /// No progress bar.
     #[default]
@@ -336,6 +364,7 @@ pub enum ProgressBarState {
 /// );
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub struct ProgressBar {
     /// What it shows.
     pub state: ProgressBarState,
@@ -345,7 +374,17 @@ pub struct ProgressBar {
 
 impl ProgressBar {
     /// A bar in `state` at `value` percent, cut to 100. Bubble Tea's
-    /// `tea.NewProgressBar`.
+    /// `tea.NewProgressBar`. The way to build one: the struct is
+    /// `#[non_exhaustive]`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{ProgressBar, ProgressBarState};
+    ///
+    /// let bar = ProgressBar::new(ProgressBarState::Warning, 40);
+    /// assert_eq!((bar.state, bar.value), (ProgressBarState::Warning, 40));
+    /// assert_eq!(ProgressBar::new(ProgressBarState::Error, 255).value, 100);
+    /// ```
     #[must_use]
     pub fn new(state: ProgressBarState, value: u8) -> Self {
         Self {

@@ -31,6 +31,7 @@ mod segment;
 /// );
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub enum WidthMethod {
     /// Each code point on its own, as `wcwidth` does: Go's `ansi.WcWidth`.
     #[default]

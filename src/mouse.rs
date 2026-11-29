@@ -15,6 +15,7 @@ use std::fmt;
 /// assert!(!MouseButton::Right.is_wheel());
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub enum MouseButton {
     /// No button: motion with nothing held, or a release in the X10
     /// encoding, which does not say which button.
@@ -97,17 +98,13 @@ impl fmt::Display for MouseButton {
 /// use petitcarnets as tea;
 /// use tea::{KeyMod, Mouse, MouseButton};
 ///
-/// let mouse = Mouse {
-///     x: 3,
-///     y: 1,
-///     button: MouseButton::Left,
-///     mods: KeyMod::CTRL,
-/// };
+/// let mouse = Mouse::new(3, 1, MouseButton::Left).with_mods(KeyMod::CTRL);
 /// assert_eq!(mouse.to_string(), "ctrl+left");
 /// assert_eq!(mouse.motion_string(), "ctrl+left+motion");
 /// assert_eq!(Mouse::default().motion_string(), "motion");
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub struct Mouse {
     /// The column, from 0 at the left.
     pub x: u16,
@@ -120,6 +117,43 @@ pub struct Mouse {
 }
 
 impl Mouse {
+    /// The mouse at column `x` of row `y`, from 0, with `button` and no
+    /// modifiers held. The way to build one: the struct is
+    /// `#[non_exhaustive]`.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{KeyMod, Mouse, MouseButton};
+    ///
+    /// let mouse = Mouse::new(3, 1, MouseButton::Right);
+    /// assert_eq!((mouse.x, mouse.y, mouse.button), (3, 1, MouseButton::Right));
+    /// assert_eq!(mouse.mods, KeyMod::default());
+    /// ```
+    #[must_use]
+    pub const fn new(x: u16, y: u16, button: MouseButton) -> Self {
+        Self {
+            x,
+            y,
+            button,
+            mods: KeyMod::NONE,
+        }
+    }
+
+    /// The same event with `mods` held.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::{KeyMod, Mouse, MouseButton};
+    ///
+    /// let mouse = Mouse::new(0, 0, MouseButton::WheelUp).with_mods(KeyMod::SHIFT);
+    /// assert_eq!(mouse.to_string(), "shift+wheelup");
+    /// ```
+    #[must_use]
+    pub const fn with_mods(mut self, mods: KeyMod) -> Self {
+        self.mods = mods;
+        self
+    }
+
     /// How Bubble Tea writes a motion event: `"left+motion"` while a
     /// button is held, `"motion"` with none.
     #[must_use]
@@ -182,15 +216,11 @@ impl fmt::Display for Mouse {
 /// assert!(test.screen().mode(1002));
 /// // A left click at column 4, row 2 (SGR, from 1).
 /// test.bytes("\x1b[<0;4;2M");
-/// let click = Mouse {
-///     x: 3,
-///     y: 1,
-///     button: MouseButton::Left,
-///     ..Mouse::default()
-/// };
+/// let click = Mouse::new(3, 1, MouseButton::Left);
 /// assert_eq!(test.model().0, [click]);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub enum MouseMode {
     /// No mouse events (the default).
     #[default]

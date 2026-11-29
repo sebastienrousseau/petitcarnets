@@ -194,8 +194,8 @@ fn suspend_and_resume_from_the_key_the_command_and_signals() {
 }
 
 #[test]
-fn without_suspend_ctrl_z_is_a_key() {
-    let program = tea::Program::new(Life::default()).without_suspend();
+fn with_suspend_off_ctrl_z_is_a_key() {
+    let program = tea::Program::new(Life::default()).with_suspend(false);
     let mut test = TestProgram::with_terminal(program, TestTerminal::new(20, 4));
     test.press(Key::ctrl('z'));
     test.press(Key::char('q'));

@@ -35,7 +35,6 @@ impl<M: Send + 'static> Cmd<M> {
     /// let parent: tea::Cmd<Parent> = child.map(Parent::Child);
     /// assert_eq!(format!("{parent:?}"), "tick(1s, ..)");
     /// ```
-    #[must_use]
     pub fn map<N: Send + 'static>(self, wrap: impl Fn(M) -> N + Send + Sync + 'static) -> Cmd<N> {
         let wrap: Wrap<M, N> = Arc::new(wrap);
         map_with(self, &wrap)

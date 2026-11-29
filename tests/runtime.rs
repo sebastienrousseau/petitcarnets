@@ -217,10 +217,11 @@ fn a_panicking_task_stops_the_program_with_its_message() {
 fn a_sender_delivers_messages_and_can_quit_or_kill() {
     let program = tea::Program::new(Probe::default());
     let sender = program.sender();
-    sender.send("before start");
+    assert!(sender.send("before start"), "queued before the start");
     sender.quit();
     let model = program.run_with(TestBackend::new(10, 3)).unwrap();
     assert_eq!(model.messages, ["before start"]);
+    assert!(!sender.send("after the end"), "the program has stopped");
 
     let mut test = TestProgram::new(Probe::default(), 10, 3);
     let sender = test.sender();
@@ -338,7 +339,7 @@ fn a_lone_escape_is_the_escape_key() {
 
 #[test]
 fn view_modes_are_turned_on_then_off_at_the_end() {
-    let enhancements = tea::KeyboardEnhancements::new().report_event_types();
+    let enhancements = tea::KeyboardEnhancements::new().report_event_types(true);
     let view = tea::View::default()
         .with_mouse_mode(tea::MouseMode::AllMotion)
         .with_report_focus(true)
@@ -395,7 +396,7 @@ fn changed_keyboard_flags_update_the_entry_in_place() {
         }
         fn view(&self) -> tea::View {
             tea::View::new("flags").with_keyboard_enhancements(if self.0 {
-                tea::KeyboardEnhancements::new().report_alternate_keys()
+                tea::KeyboardEnhancements::new().report_alternate_keys(true)
             } else {
                 tea::KeyboardEnhancements::new()
             })

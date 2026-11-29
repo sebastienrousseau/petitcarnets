@@ -28,7 +28,7 @@ impl tea::Model for Model {
             tea::Msg::KeyPress(k) => match k.to_string().as_str() {
                 "ctrl+c" | "q" => tea::quit(),
                 // Ctrl-Z suspends before it gets here, unless the program
-                // runs `without_suspend`; Go's program asks for it here.
+                // runs `with_suspend(false)`; Go's program asks for it here.
                 "ctrl+z" => tea::suspend(),
                 _ => tea::Cmd::none(),
             },
