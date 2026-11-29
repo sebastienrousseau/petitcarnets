@@ -94,16 +94,50 @@ const EINTR: i32 = 4;
 #[derive(Clone, Copy)]
 pub(crate) struct Termios([u64; TERMIOS_WORDS]);
 
+#[cfg(not(test))]
 impl std::fmt::Debug for Termios {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("Termios(..)")
     }
 }
 
+/// In tests, the words that are set, so a failed comparison shows where.
+#[cfg(test)]
+impl std::fmt::Debug for Termios {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let set = self
+            .settled()
+            .into_iter()
+            .enumerate()
+            .filter(|(_, w)| *w != 0);
+        f.debug_map()
+            .entries(set.map(|(i, w)| (i, format!("{w:#x}"))))
+            .finish()
+    }
+}
+
+#[cfg(test)]
+impl Termios {
+    /// The words, without what the system sets on its own: macOS's
+    /// kernel sets `PENDIN` (in `c_lflag`, the fourth word there) when
+    /// canonical mode comes back on, to reprocess pending input.
+    fn settled(&self) -> [u64; TERMIOS_WORDS] {
+        let words = self.0;
+        #[cfg(target_os = "macos")]
+        let words = {
+            const PENDIN: u64 = 0x2000_0000;
+            let mut words = words;
+            words[3] &= !PENDIN;
+            words
+        };
+        words
+    }
+}
+
 #[cfg(test)]
 impl PartialEq for Termios {
     fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0
+        self.settled() == other.settled()
     }
 }
 

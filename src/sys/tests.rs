@@ -51,8 +51,15 @@ fn the_write_end_never_blocks() {
 #[test]
 #[cfg_attr(miri, ignore)] // calls libc through src/sys.rs
 fn a_descriptor_that_cannot_be_watched_is_an_error_not_readable() {
-    // 900: below select's 1024, and never opened by these tests.
-    let wait = wait_readable([900], Some(Duration::from_millis(10)));
+    const F_DUPFD: c_int = 0;
+    let pipe = Pipe::new().unwrap();
+    // The lowest free descriptor from 500 (below select's 1024), then
+    // closed: free now, as nothing else in these tests opens so many.
+    // SAFETY: `pipe.read` is open; `F_DUPFD` copies it to a free number.
+    let fd = check(unsafe { fcntl(pipe.read, F_DUPFD, 500) }).unwrap();
+    let mut closed = fd;
+    close_fd(&mut closed);
+    let wait = wait_readable([fd], Some(Duration::from_millis(10)));
     assert!(wait.is_err(), "reading it would fail or block: {wait:?}");
 }
 

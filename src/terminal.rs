@@ -305,6 +305,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // leaves a thread running, which Miri reports
     fn a_reader_stuck_in_a_read_does_not_hold_the_exit() {
         let start = std::time::Instant::now();
         let quick = std::thread::spawn(|| {});
