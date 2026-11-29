@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
-## [0.0.9] - Unreleased
+## [0.0.9] - 2026-11-29
 
 ### Added
 
@@ -70,6 +70,14 @@ exactly 0.0.1 above the previous one.
   `TestProgram::wait_for` and `wait_finished` ("false means the
   condition never held"). To migrate, return the command, and wrap the
   waits in `assert!(..)`.
+
+Reviewed and left for later releases: a `with_filter` builder,
+`tea::subscribe`, timeouts on terminal queries (Go has none),
+`Sender::release_terminal`, putting `tea::testing` behind a feature,
+sealing `Backend`, one integer type per concept (`i32` cursor
+positions, `u16` mouse cells), and more derives (`Default`, `Hash`).
+`exec_command` keeps its name: with `exec` it maps Go's `Exec` and
+`ExecProcess` one to one.
 
 ### Deprecated
 
