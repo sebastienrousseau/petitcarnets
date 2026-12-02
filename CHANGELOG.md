@@ -5,6 +5,11 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.11] - Unreleased
 
+### Changed
+
+- CI: github/codeql-action 4.39.5 and taiki-e/install-action 2.90.11,
+  each pinned by the commit its tag names (Dependabot #12 to #15).
+
 ## [0.0.10] - 2026-12-02
 
 ### Added
