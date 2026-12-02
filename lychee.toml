@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Shared by make linkcheck and CI.
+
+no_progress = true
+
+exclude = [
+  # Need a signed-in browser; anonymous requests get a redirect or a 404.
+  '^https://github\.com/sebastienrousseau/petitcarnets/(security/advisories/new|issues/new)',
+  # The CHANGELOG's compare links name a tag that exists only once that
+  # version is released.
+  '^https://github\.com/sebastienrousseau/petitcarnets/compare/',
+  # Files that exist on main only once this branch is merged.
+  '^https://(raw\.githubusercontent|github)\.com/sebastienrousseau/petitcarnets/(blob/)?main/',
+]
+
+exclude_path = [
+  # The published PR template keeps its placeholders.
+  ".github/pull_request_template.md",
+  # Vendored, unchanged.
+  "tests/fixtures/unicode",
+  "target",
+]

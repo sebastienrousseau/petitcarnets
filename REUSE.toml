@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+version = 1
+
+# The crate's licence (Cargo.toml `license`) for every file that does not
+# carry its own SPDX header: Rust sources, examples, golden files, the
+# fixture generators and their generated tables.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+# Unicode's own test files, vendored unchanged (tests/fixtures/unicode/README.md).
+[[annotations]]
+path = "tests/fixtures/unicode/*.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "Unicode, Inc."
+SPDX-License-Identifier = "Unicode-3.0"
