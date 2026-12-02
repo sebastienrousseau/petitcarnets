@@ -18,6 +18,11 @@ exactly 0.0.1 above the previous one.
   `petitcarnets-<version>.sigstore.json`, listed in `SHA256SUMS`, so the
   provenance can be checked offline and OpenSSF Scorecard's
   Signed-Releases check, which reads only release assets, can see it.
+- Coverage-guided fuzzing: a cargo-fuzz target for the input decoder
+  (`fuzz/`, an unpublished crate with its own lockfile, so the crate
+  still has no dependencies), run by ClusterFuzzLite on every pull
+  request with the input fixture as its seed corpus. Inputs that once
+  crashed it are replayed by `make check` (ADR 0004).
 
 ### Changed
 

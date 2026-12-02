@@ -88,6 +88,18 @@ mod terminal;
 mod unicode;
 mod view;
 
+/// Entry points for the cargo-fuzz targets in `fuzz/`. Built only with
+/// `--cfg fuzzing`, which cargo-fuzz sets; never part of the API.
+#[cfg(fuzzing)]
+#[doc(hidden)]
+pub mod fuzz {
+    /// Runs one input through the decoder and the scanner, panicking if
+    /// a read goes past the buffer or bytes are left stuck.
+    pub fn input(data: &[u8]) {
+        crate::input::fuzz::one(data);
+    }
+}
+
 pub use backend::{Backend, Input, InputSink};
 pub use cmd::{
     Cmd, ExecCommand, batch, clear_screen, every, exec, exec_command, interrupt, println, quit,

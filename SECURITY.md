@@ -42,8 +42,10 @@ writes escape sequences back. In scope:
   submodules: about twenty libc functions, each call with its safety comment. Miri runs
   every test that makes no foreign call, and ThreadSanitizer the rest.
 - **Fuzzing.** Ten million generated inputs go through the input decoder
-  on every pull request (`Fuzz (10M)` in CI), and the decoder matches Go's
-  on a fixture of 1,701 byte sequences.
+  on every pull request (`Fuzz (10M)` in CI), ClusterFuzzLite fuzzes the
+  code each pull request changes, guided by coverage (`Fuzz
+  (ClusterFuzzLite)`, [ADR 0004](docs/adr/0004-coverage-guided-fuzzing.md)),
+  and the decoder matches Go's on a fixture of 1,701 byte sequences.
 - **No dependencies.** `cargo tree` prints the crate alone, held by the
   `No dependencies` CI job ([ADR 0001](docs/adr/0001-zero-dependencies.md)).
 - **Terminal restored on every exit path.** A real-terminal suite checks

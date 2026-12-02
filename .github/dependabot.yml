@@ -20,3 +20,13 @@ updates:
     directory: /.devcontainer
     schedule:
       interval: weekly
+  # The fuzz crate's lockfile (libfuzzer-sys, ADR 0004).
+  - package-ecosystem: cargo
+    directory: /fuzz
+    schedule:
+      interval: weekly
+  # ClusterFuzzLite's build image, pinned by digest.
+  - package-ecosystem: docker
+    directory: /.clusterfuzzlite
+    schedule:
+      interval: weekly

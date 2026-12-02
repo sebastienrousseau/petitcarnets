@@ -2,7 +2,7 @@
 //! timeout on a simulated clock, and a deterministic fuzz run.
 
 use super::*;
-use crate::input::decode;
+use crate::input::fuzz::{XorShift, check, one};
 use crate::input::inputs;
 use crate::key::{Key, KeyCode, KeyMod};
 
@@ -104,24 +104,9 @@ fn a_cut_off_sequence_is_dropped_after_the_timeout() {
     );
 }
 
-/// A xorshift generator, so the fuzz run is the same every time.
-struct XorShift(u64);
-
-impl XorShift {
-    fn next(&mut self) -> u64 {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        self.0
-    }
-
-    fn below(&mut self, n: usize) -> usize {
-        usize::try_from(self.next() % n as u64).unwrap()
-    }
-
-    fn byte(&mut self) -> u8 {
-        self.next().to_le_bytes()[0]
-    }
+/// A random byte.
+fn byte(rng: &mut XorShift) -> u8 {
+    rng.next().to_le_bytes()[0]
 }
 
 /// Bytes the decoder cares about, so random input hits its branches.
@@ -131,7 +116,7 @@ const INTERESTING: &[u8] =
 fn random_input(rng: &mut XorShift, corpus: &[Vec<u8>]) -> Vec<u8> {
     let len = rng.below(48);
     match rng.below(3) {
-        0 => (0..len).map(|_| rng.byte()).collect(),
+        0 => (0..len).map(|_| byte(rng)).collect(),
         1 => (0..len)
             .map(|_| INTERESTING[rng.below(INTERESTING.len())])
             .collect(),
@@ -147,43 +132,13 @@ fn mutate(rng: &mut XorShift, mut bytes: Vec<u8>) -> Vec<u8> {
     for _ in 0..=rng.below(3) {
         let i = rng.below(bytes.len() + 1);
         match rng.below(4) {
-            0 if i < bytes.len() => bytes[i] = rng.byte(),
+            0 if i < bytes.len() => bytes[i] = byte(rng),
             1 if i < bytes.len() => drop(bytes.remove(i)),
             2 => bytes.insert(i, INTERESTING[rng.below(INTERESTING.len())]),
             _ => bytes.truncate(i),
         }
     }
     bytes
-}
-
-/// Feeds `bytes` in random chunks, then flushes, checking every scan
-/// uses no more than it has and every expired scan makes progress.
-fn check(rng: &mut XorShift, bytes: &[u8]) {
-    let mut scanner = Scanner::default();
-    let (mut pending, mut events) = (Vec::new(), Vec::new());
-    let mut rest = bytes;
-    while !rest.is_empty() {
-        let (chunk, tail) = rest.split_at(1 + rng.below(rest.len()));
-        rest = tail;
-        pending.extend_from_slice(chunk);
-        let expired = rng.below(4) == 0;
-        let used = scanner.scan(&pending, expired, &mut events);
-        assert!(used <= pending.len(), "{bytes:02x?}");
-        assert!(
-            !expired || used > 0 || pending.is_empty(),
-            "stuck on {bytes:02x?}"
-        );
-        let _ = pending.drain(..used);
-    }
-    for _ in 0..=bytes.len() {
-        if pending.is_empty() {
-            return;
-        }
-        let used = scanner.scan(&pending, true, &mut events);
-        assert!(used > 0 && used <= pending.len(), "stuck on {bytes:02x?}");
-        let _ = pending.drain(..used);
-    }
-    assert!(pending.is_empty(), "never drained {bytes:02x?}");
 }
 
 fn fuzz(runs: u64) {
@@ -194,10 +149,6 @@ fn fuzz(runs: u64) {
     let mut rng = XorShift(0x9E37_79B9_7F4A_7C15);
     for _ in 0..runs {
         let bytes = random_input(&mut rng, &corpus);
-        if !bytes.is_empty() {
-            let (n, _) = decode(&bytes);
-            assert!(n >= 1 && n <= bytes.len(), "{bytes:02x?}");
-        }
         check(&mut rng, &bytes);
     }
 }
@@ -212,4 +163,17 @@ fn fuzz_a_hundred_thousand_inputs() {
 #[ignore = "takes a while; CI runs it in release"]
 fn fuzz_ten_million() {
     fuzz(10_000_000);
+}
+
+/// Every input the cargo-fuzz target has found a bug with, committed to
+/// `fuzz/regressions/input/`, replayed as the target ran it.
+#[test]
+fn fuzz_regressions_replay() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fuzz/regressions/input");
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return;
+    };
+    for entry in entries {
+        one(&std::fs::read(entry.unwrap().path()).unwrap());
+    }
 }

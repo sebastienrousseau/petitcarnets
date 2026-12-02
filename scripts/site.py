@@ -39,6 +39,7 @@ MANUAL = [
     ("adr/0001-zero-dependencies.md", "Design"),
     ("adr/0002-process-wide-width-method.md", "Design"),
     ("adr/0003-bubble-tea-v2-names.md", "Design"),
+    ("adr/0004-coverage-guided-fuzzing.md", "Design"),
     ("BENCHMARKS.md", "Evidence"),
     ("COMPARISON.md", "Evidence"),
     ("issues.md", "Evidence"),

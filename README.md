@@ -438,7 +438,8 @@ warnings as errors, ten million fuzz inputs through the decoder, the
 complexity ceilings, the semver gate, the no-dependency check, the
 bytes-per-frame check, codespell, REUSE, markdownlint, actionlint, this
 README's shape and the SBOM. CI adds musl, FreeBSD, Rust 1.85, coverage
-at 90 percent, Miri, ThreadSanitizer and the real-terminal suite. See
+at 90 percent, Miri, ThreadSanitizer, the real-terminal suite and
+coverage-guided fuzzing with ClusterFuzzLite. See
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ---

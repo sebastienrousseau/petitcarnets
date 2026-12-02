@@ -40,6 +40,12 @@ petitcarnets.com into `target/site/public` and checks it.
 | `make readme` | README.md follows README-TEMPLATE.md; the install snippet names the version |
 | `make sbom` | the CycloneDX SBOM is written and valid |
 
+Coverage-guided fuzzing needs a nightly toolchain and cargo-fuzz
+(ADR 0004): `cargo +nightly fuzz run -O input` from the repository
+root. CI runs it with ClusterFuzzLite on every pull request. An input
+that crashes it goes into `fuzz/regressions/input/` with the fix, and
+`make test` replays it.
+
 CI also runs what one machine usually cannot: musl, FreeBSD 15, Rust
 1.85 on Linux and macOS, coverage at 90 percent (`make coverage`), Miri
 (`make miri`), ThreadSanitizer (`make tsan`), the real-terminal suite
