@@ -3,6 +3,8 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
+## [0.0.12] - Unreleased
+
 ## [0.0.11] - 2026-12-02
 
 ### Added

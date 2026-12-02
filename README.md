@@ -69,7 +69,7 @@ crates.io, npm and other registries, which do not resolve relative paths.
 
 ```toml
 [dependencies]
-petitcarnets = "0.0.11"
+petitcarnets = "0.0.12"
 ```
 
 Or `cargo add petitcarnets`. The components (`bubbles`) are a default
