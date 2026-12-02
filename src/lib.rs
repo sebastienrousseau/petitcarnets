@@ -230,3 +230,9 @@ pub trait Model {
     /// ```
     fn view(&self) -> View;
 }
+
+// The README's Rust blocks are compiled as doc tests, so its Quick Start
+// cannot drift from the API.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

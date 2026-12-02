@@ -1,64 +1,100 @@
-# petitcarnets
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+<!--
+README template. Global rules: see ~/Code/AGENTS.md and ~/Code/REPO-STANDARD.md.
+Releases adhere strictly to https://github.com/sebastienrousseau/passmcp/releases/tag/v0.0.5
+Every image (logo, demo) uses an absolute https URL so it renders on PyPI,
+crates.io, npm and other registries, which do not resolve relative paths.
+-->
 
-Terminal user interfaces in the Elm architecture (model, update, view),
-for Rust, with no dependencies.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sebastienrousseau/petitcarnets/main/.github/logo.svg" alt="petitcarnets logo" width="128" />
+</p>
 
-petitcarnets follows [Bubble Tea](https://github.com/charmbracelet/bubbletea)
-v2 closely: the same loop, the same command and message names, and the
-same key strings. If you have written a Bubble Tea program in Go, the Rust
-version should read the way you expect.
+<h1 align="center">petitcarnets</h1>
 
-*Petits carnets*: little notebooks.
+<p align="center">
+  Terminal user interfaces in the Elm architecture (model, update, view), for Rust, with no dependencies, following Bubble Tea v2.
+</p>
 
-## Status
+<p align="center">
+  <a href="https://github.com/sebastienrousseau/petitcarnets/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/petitcarnets/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://crates.io/crates/petitcarnets"><img src="https://img.shields.io/crates/v/petitcarnets?style=for-the-badge&color=fc8d62&logo=rust" alt="Registry" height="28" /></a>
+  <a href="https://docs.rs/petitcarnets"><img src="https://img.shields.io/docsrs/petitcarnets?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/petitcarnets"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/petitcarnets?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/petitcarnets/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Rust-1.85%2B-93450a.svg?style=for-the-badge&logo=rust" alt="Rust 1.85 or later" height="28" /></a>
+</p>
 
-Early work, on [crates.io](https://crates.io/crates/petitcarnets) since
-v0.0.1. It has the runtime (Bubble Tea's names, commands, window size,
-signals, a terminal restored however the program ends) and, from v0.0.2,
-Bubble Tea's input: keys with modifiers and releases, mouse, paste,
-focus, and the terminal's replies. From v0.0.3 it has Bubble Tea v2's
-renderer: views draw inline by default (or on the alternate screen when
-they ask), on a cell buffer that writes only the cells that change, with
-wide characters, emoji and tabs measured as Go measures them; `println`
-prints above an inline frame. From v0.0.4 it has Bubble Tea's
-lifecycle: run an editor or a shell in the terminal (`exec`), suspend
-with Ctrl-Z, release and restore the terminal, repaint after something
-else wrote over it, a colour profile detected from the environment that
-every colour written comes down to, and the terminal queries (colours,
-cursor, version, capabilities, clipboard). From v0.0.5 it has a public
-test harness, `TestProgram`: Bubble Tea's teatest, on a virtual clock.
-From v0.0.6 it has the components of [Bubbles](https://github.com/charmbracelet/bubbles)
-v2 (text input, text area, list, table, viewport, spinner, progress bar,
-help and the rest), with their default key bindings, and `Cmd::map` to
-compose them. From v0.0.7 it has an accessible output mode for screen
-readers, 39 of Bubble Tea's 64 examples ported, and guides. Expect the
-API to grow.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sebastienrousseau/petitcarnets/main/.github/demo.gif" alt="The counter example: cargo run --example counter, the up and down keys change the count, q quits and the program prints the final count" width="100%" />
+</p>
 
-## Why
+---
 
-- **No dependencies.** `cargo tree` prints one crate. The terminal is
-  driven through a handful of libc calls in one audited module, the only
-  place with `unsafe`.
-- **Typed messages.** Your messages are your own enum, matched
-  exhaustively; no downcasting.
-- **No async runtime required.** A command is a plain closure. Timers
-  run on the event loop, not on threads, and an idle program does not
-  wake up at all.
-- **Restores your terminal.** Raw mode and every terminal mode are undone
-  on quit, on panic (in `update` or in a task), on `SIGINT` and
-  `SIGTERM`, and around an `exec` or a suspend, with no key lost or read
-  twice; a real-terminal test checks each one in CI.
-- **Testable.** `TestProgram` runs a model in the real runtime on a
-  virtual clock and an emulated terminal: no sleeps, no pseudo-terminal,
-  the same result every run, with golden files for screens. See
-  [Testing](#testing).
-- **Small, prompt frames.** Frames are diffed cell by cell; an unchanged
-  frame writes nothing, and the frame after a key is drawn at once
-  rather than on the next tick. See [docs/benchmarks.md](docs/benchmarks.md).
+## Contents
 
-## Example
+**Getting started**
 
-```rust
+- [Install](#install): `cargo add petitcarnets`
+- [Requirements](#requirements): toolchain floor, platforms
+- [Quick Start](#quick-start): a counter in thirty lines
+
+**The petitcarnets ecosystem**
+
+- [The petitcarnets ecosystem](#the-petitcarnets-ecosystem): the runtime, `bubbles`, `style`, `testing`
+
+**Library reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance): the current surface by theme
+- [Ecosystem comparison](#ecosystem-comparison): short matrix; full table at [`docs/COMPARISON.md`](docs/COMPARISON.md)
+- [Benchmarks](#benchmarks): headline numbers; full table at [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
+- [Features](#features): module-level capability list
+- [Configuration](#configuration): core options
+- [Examples](#examples): runnable example index
+
+**Operational**
+
+- [When not to use petitcarnets](#when-not-to-use-petitcarnets): limitations
+- [Development](#development): make targets, fuzzing, CI
+- [Security](#security): guarantees and compliance
+- [Documentation](#documentation): all reference docs
+- [Stability guarantees](#stability-guarantees): SemVer axis, output stability, minimum toolchain discipline
+- [License](#license)
+
+---
+
+## Install
+
+### As a Rust library
+
+```toml
+[dependencies]
+petitcarnets = "0.0.10"
+```
+
+Or `cargo add petitcarnets`. The components (`bubbles`) are a default
+feature with no dependencies; leave them out with
+`default-features = false`. Each release on
+[crates.io](https://crates.io/crates/petitcarnets) carries SLSA build
+provenance and a CycloneDX SBOM ([Security](#security)).
+
+---
+
+## Requirements
+
+| Requirement | Version | Why |
+| :--- | :--- | :--- |
+| Rust | 1.85 or later | edition 2024; CI tests 1.85 and stable, policy in [docs/POLICIES.md](docs/POLICIES.md) |
+| OS | Linux (glibc, musl), macOS, FreeBSD | each tested in CI, with a real-terminal suite |
+| Terminal | any VT-compatible terminal | features a terminal lacks (kitty keyboard, synchronized output) are asked for and degrade |
+
+Windows is not supported yet ([When not to use](#when-not-to-use-petitcarnets)).
+
+---
+
+## Quick Start
+
+```rust,no_run
 use petitcarnets as tea;
 
 struct Counter(i64);
@@ -87,44 +123,134 @@ fn main() -> Result<(), tea::Error> {
 }
 ```
 
-Run the examples with `cargo run --example counter` (also `picker`,
-`spinner` and `lifecycle`, and Bubble Tea's own under their names:
-`simple`, `views`, `http`, `split-editors` and the rest).
-[docs/examples.md](docs/examples.md) lists every one of Bubble Tea's
-examples, ported or not yet; each port runs in CI.
+The model is your state, `update` turns a message into a new state and
+maybe a command, and `view` draws it. Run the same program from a clone
+with `cargo run --example counter`. This block is compiled as a doc test
+in CI.
 
-**Accessible output.** For screen readers and braille displays, a
-program can print its frames as plain lines, with no redraws, no cursor
-movement, no alternate screen and no colour (Bubble Tea's
-[issue #780](https://github.com/charmbracelet/bubbletea/issues/780)):
-`tea::Program::new(m).with_accessible(true)`, huh's `WithAccessible`.
-Without that call, a program in a terminal whose environment sets
-`ACCESSIBLE` (to anything but the empty string, as huh's documentation
-recommends) prints lines too, so the person at the terminal decides. Input works as
-always, so the input modes are still written: bracketed paste,
-modifyOtherKeys and the kitty keyboard flags (`\e[?2004h`, `\e[>4;2m`,
-`\e[>1u`) before the first line and their resets at exit, plus mouse,
-focus reports and the window title if the view asks for them. Output
-captured to a file (a `script` log, or a backend given to `run_with`)
-holds these few sequences at its start and end.
+---
 
-**Ctrl-Z suspends by default.** Unlike Bubble Tea, where each program
-must handle it ([its pull request #500](https://github.com/charmbracelet/bubbletea/pull/500)),
-Ctrl-Z suspends a petitcarnets program as it would any shell program:
-the terminal is given back, the shell's `fg` brings the program back, and
-the model gets `tea::Msg::Resume`. A program that wants Ctrl-Z as a key
-(for undo, say) opts out with `tea::Program::new(m).with_suspend(false)`;
-`tea::suspend()` and `kill -TSTP` still suspend it.
+## The petitcarnets ecosystem
 
-Colours come down to what the terminal shows, detected from `TERM`,
-`COLORTERM`, `NO_COLOR`, `CLICOLOR` and the rest as Bubble Tea detects
-them: with `NO_COLOR` set, no colour is written anywhere (frames and
-`println` alike) while bold, italic and underline stay.
+One crate, no dependencies: the runtime and three modules. *Petits
+carnets*: little notebooks.
 
-As in Bubble Tea v2, a view is drawn inline unless it sets
-`alt_screen`. When an inline program quits, its last frame stays on
-screen, every row of it, and the shell prompt starts on the line below;
-a program that wants nothing left behind returns an empty view last.
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| `petitcarnets` (the runtime) | Bubble Tea v2's `Program`, `Model`, `Msg`, `Cmd` and `View`: input, renderer, lifecycle, terminal queries | Any terminal program with a model you update from keys, mouse, timers and tasks |
+| `petitcarnets::bubbles` | Bubbles v2's components under Go's names, with the same key maps | Text input, text area, list, table, viewport, spinner, progress, help |
+| `petitcarnets::style` | A small Lip Gloss: colours, bold and friends, borders, padding, joins | Styling a view without a dependency |
+| `petitcarnets::testing` | Bubble Tea's teatest: `TestProgram` on a virtual clock and an emulated terminal | Deterministic tests and golden screens |
+| [nalufx](https://github.com/sebastienrousseau/nalufx) `tui` | The first program built on it | A consumer that keeps the API honest |
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability | Status |
+| :--- | :--- | :--- |
+| Runtime | Program, commands (batch, sequence, tick, every), typed messages, window size, signals | Stable since 0.0.1 |
+| Input | Keys with modifiers and releases, kitty keyboard, modifyOtherKeys, SGR and X10 mouse, paste, focus, terminal replies | Stable since 0.0.2 |
+| Renderer | Inline or alternate screen, cell diff, wide characters and emoji measured as Go measures them, `println` above an inline frame | Stable since 0.0.3 |
+| Lifecycle | `exec`, Ctrl-Z suspend and resume, release and restore, colour profile, terminal queries, clipboard | Stable since 0.0.4 |
+| Testing | `TestProgram`, virtual clock, VT emulator, golden files | Stable since 0.0.5 |
+| Components | 13 Bubbles components with Bubbles' key maps | Stable since 0.0.6 |
+| Accessibility | Plain-line output for screen readers (`with_accessible`, `ACCESSIBLE`) | Stable since 0.0.7 |
+| Platforms | Windows console backend | Planned |
+
+---
+
+## Ecosystem comparison
+
+petitcarnets is the Rust Bubble Tea v2 with no dependencies and typed
+messages. Where it loses: a smaller ecosystem than ratatui, no Lip Gloss
+layers, Huh or Wish, and no Windows yet.
+
+| Project | Crates in `cargo tree` | Messages | Async runtime |
+| :--- | :---: | :---: | :---: |
+| **petitcarnets** | 1 | your own enum | none |
+| bubbletea-rs 0.0.9 | 53 | `Box<dyn Any>` | tokio |
+| charmed-bubbletea 0.3.0 | about 49 | downcast | not checked |
+| ratatui | about 70 (with crossterm) | no runtime | none |
+
+See [`docs/COMPARISON.md`](docs/COMPARISON.md) for the evidence and complete matrix.
+
+---
+
+## Benchmarks
+
+Bytes written to the terminal per frame, mean over 100 frames on an
+80x24 screen, inline. Byte counts do not depend on the machine.
+
+| Scenario | Result | Environment |
+| :--- | ---: | :--- |
+| log (24 lines, one new per frame) | 659 bytes (Bubble Tea v2: 1,230; bubbletea-rs: 1,253) | any; v0.0.5 |
+| list (20 items, cursor moves) | 31.7 bytes (Bubble Tea v2: 32.4; charmed-bubbletea: 241.0) | any; v0.0.5 |
+| counter (one number changes) | 4.2 bytes (Bubble Tea v2: 2.3, with backspaces) | any; v0.0.5 |
+| keystroke to frame | under 0.6 ms at p99 | Linux, Ryzen AI 9 HX 370, `scripts/latency.py`; 2026-11-27 |
+
+See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
+
+---
+
+## Features
+
+- **No dependencies.** `cargo tree` prints one crate. The terminal is
+  driven through a handful of libc calls in one audited module, the only
+  place with `unsafe`.
+- **Typed messages.** Your messages are your own enum, matched
+  exhaustively; no downcasting.
+- **No async runtime required.** A command is a plain closure. Timers
+  run on the event loop, not on threads, and an idle program does not
+  wake up at all.
+- **Restores your terminal.** Raw mode and every terminal mode are undone
+  on quit, on panic (in `update` or in a task), on `SIGINT` and
+  `SIGTERM`, and around an `exec` or a suspend, with no key lost or read
+  twice; a real-terminal test checks each one in CI.
+- **Testable.** `TestProgram` runs a model in the real runtime on a
+  virtual clock and an emulated terminal: no sleeps, no pseudo-terminal,
+  the same result every run, with golden files for screens.
+- **Small, prompt frames.** Frames are diffed cell by cell; an unchanged
+  frame writes nothing, and the frame after a key is drawn at once
+  rather than on the next tick.
+- **Accessible output.** For screen readers and braille displays, a
+  program can print its frames as plain lines, with no redraws, no cursor
+  movement, no alternate screen and no colour (Bubble Tea's
+  [issue #780](https://github.com/charmbracelet/bubbletea/issues/780)):
+  `tea::Program::new(m).with_accessible(true)`, huh's `WithAccessible`.
+  Without that call, a program in a terminal whose environment sets
+  `ACCESSIBLE` (to anything but the empty string, as huh's documentation
+  recommends) prints lines too, so the person at the terminal decides.
+  Input works as always, so the input modes are still written: bracketed
+  paste, modifyOtherKeys and the kitty keyboard flags (`\e[?2004h`,
+  `\e[>4;2m`, `\e[>1u`) before the first line and their resets at exit,
+  plus mouse, focus reports and the window title if the view asks for
+  them. Output captured to a file (a `script` log, or a backend given to
+  `run_with`) holds these few sequences at its start and end.
+- **Ctrl-Z suspends by default.** Unlike Bubble Tea, where each program
+  must handle it ([its pull request #500](https://github.com/charmbracelet/bubbletea/pull/500)),
+  Ctrl-Z suspends a petitcarnets program as it would any shell program:
+  the terminal is given back, the shell's `fg` brings the program back,
+  and the model gets `tea::Msg::Resume`. A program that wants Ctrl-Z as a
+  key (for undo, say) opts out with
+  `tea::Program::new(m).with_suspend(false)`; `tea::suspend()` and
+  `kill -TSTP` still suspend it.
+- **Colours come down to what the terminal shows**, detected from `TERM`,
+  `COLORTERM`, `NO_COLOR`, `CLICOLOR` and the rest as Bubble Tea detects
+  them: with `NO_COLOR` set, no colour is written anywhere (frames and
+  `println` alike) while bold, italic and underline stay.
+- **Inline by default.** As in Bubble Tea v2, a view is drawn inline
+  unless it sets `alt_screen`. When an inline program quits, its last
+  frame stays on screen, every row of it, and the shell prompt starts on
+  the line below; a program that wants nothing left behind returns an
+  empty view last.
+
+### From Go
+
+petitcarnets follows [Bubble Tea](https://github.com/charmbracelet/bubbletea)
+v2 closely: the same loop, the same command and message names, and the
+same key strings. If you have written a Bubble Tea program in Go, the
+Rust version should read the way you expect.
 
 | Bubble Tea (Go) | petitcarnets |
 | --- | --- |
@@ -154,13 +280,8 @@ a program that wants nothing left behind returns an empty view last.
 
 Every exported name of Bubble Tea v2, the idioms, and a Go program
 converted step by step: [docs/go-to-rust.md](docs/go-to-rust.md).
-Coming from the bubbletea-rs crate:
-[docs/migrating-from-bubbletea-rs.md](docs/migrating-from-bubbletea-rs.md).
-How the crate works inside: [docs/architecture.md](docs/architecture.md).
-The Bubble Tea issues it addresses, with the test for each:
-[docs/issues.md](docs/issues.md).
 
-## Components
+### Components
 
 The `bubbles` module (a default feature, no dependencies; turn it off
 with `default-features = false`) has Bubbles v2's components under the
@@ -201,12 +322,9 @@ Components that tick (spinners, the cursor's blink, the progress bar's
 animation, timers) carry an id, as in Bubbles, so several in one parent
 take only their own ticks. Text is measured by display width with the
 program's width method: no component splits a grapheme cluster or a
-wide character. The examples `textinput`, `textinputs`, `textarea`,
-`spinners`, `list-simple`, `list-default`, `pager`, `progress-static`,
-`progress-animated`, `table`, `help`, `timer`, `stopwatch`, `paginator`
-and `chat` are Bubble Tea's own, ported.
+wide character.
 
-## Testing
+### Testing
 
 `petitcarnets::testing::TestProgram` is Bubble Tea's teatest: it runs a
 model in the same loop, renderer and terminal modes as a real program,
@@ -216,12 +334,12 @@ waits ten seconds of program time takes microseconds, and gives the same
 result every run. Tasks still run on their own threads; the harness waits
 for each, and delivers their messages in the order they started.
 
-```rust
+```rust,ignore
 use petitcarnets as tea;
 use std::time::Duration;
 use tea::testing::{TestProgram, assert_golden};
 
-// `Counter` as in the example above.
+// `Counter` as in the Quick Start.
 
 #[test]
 fn counts_up() {
@@ -246,23 +364,133 @@ fn counts_up() {
 | `tm.FinalModel(t)`, `tm.FinalOutput(t)` | `test.final_model()`, `test.final_output()`, `test.final_screen()` |
 | `teatest.RequireEqualOutput(t, out)` | `assert_golden(name, &escape(test.final_output()))` |
 
-Set `PETITCARNETS_UPDATE_GOLDEN=1` to write golden files instead of
-comparing with them. `TestTerminal` sets the terminal up: its size,
-whether it acts as a real terminal, and replies to the queries a program
-writes. `test.screen()` is a small terminal emulator (`Vt`) with the
-text of each row, each cell's style and link, the cursor, and the modes.
+`TestTerminal` sets the terminal up: its size, whether it acts as a real
+terminal, and replies to the queries a program writes. `test.screen()`
+is a small terminal emulator (`Vt`) with the text of each row, each
+cell's style and link, the cursor, and the modes.
 
-## Platforms
+---
 
-Linux and macOS. Windows is planned for a later release.
+## Configuration
 
-Minimum supported Rust version: 1.85.
+A program is configured by builder methods on `Program`, as Bubble Tea's
+`With...` options:
 
-## Licence
+| Option | Effect |
+| :--- | :--- |
+| `.with_fps(n)` | Frame rate cap (default 60) |
+| `.with_suspend(on)` | Ctrl-Z suspends (default `true`) or reaches the model as `"ctrl+z"` |
+| `.with_accessible(on)` | Plain-line output for screen readers |
+| `.with_color_profile(p)`, `.with_environment(env)` | Override colour detection and the environment it reads |
 
-Licensed under either of
+Environment variables read at start: `TERM`, `COLORTERM`, `NO_COLOR`,
+`CLICOLOR`, `CLICOLOR_FORCE` and the rest Bubble Tea reads for colour;
+`ACCESSIBLE` for plain-line output. In tests,
+`PETITCARNETS_UPDATE_GOLDEN=1` writes golden files instead of comparing
+with them. There is no logging: Bubble Tea's `LogToFile` is not ported.
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT licence ([LICENSE-MIT](LICENSE-MIT))
+---
+
+## Examples
+
+Bubble Tea's own examples are ported under their Go names, and a few
+are petitcarnets' own:
+
+```bash
+cargo run --example counter     # also picker, spinner, lifecycle, notes
+cargo run --example simple      # Bubble Tea's: views, http, split-editors, ...
+cargo run --example textinput   # Bubbles: textarea, list-default, table, pager, ...
+```
+
+[docs/examples.md](docs/examples.md) lists every one of Bubble Tea's
+examples, ported or not yet; each port runs in CI, headless in a golden
+test or in the real-terminal suite.
+
+---
+
+## When not to use petitcarnets
+
+- **On Windows.** There is no Windows console backend yet; Linux, macOS
+  and FreeBSD only.
+- **For an async-first application** that wants its UI inside a tokio
+  task. Commands are plain closures on threads; an adapter is possible,
+  but nothing is provided.
+- **If you want widgets only.** ratatui has the larger widget ecosystem
+  and draws immediate-mode frames without imposing an event loop.
+- **If you need Lip Gloss layers, Huh forms or a Wish SSH server.**
+  `tea::style` is a small Lip Gloss; the rest is not ported.
+- **If you need a stable API now.** Releases are `0.0.x`, and a release
+  may break the API, always declared in the CHANGELOG
+  ([Stability guarantees](#stability-guarantees)).
+
+---
+
+## Development
+
+```bash
+make check        # every gate CI runs on stable
+make help         # every task
+```
+
+`make check` runs rustfmt, Clippy pedantic with warnings as errors (with
+and without the components), the tests and doc tests, rustdoc with
+warnings as errors, ten million fuzz inputs through the decoder, the
+complexity ceilings, the semver gate, the no-dependency check, the
+bytes-per-frame check, codespell, REUSE, markdownlint, actionlint, this
+README's shape and the SBOM. CI adds musl, FreeBSD, Rust 1.85, coverage
+at 90 percent, Miri, ThreadSanitizer and the real-terminal suite. See
+[DEVELOPMENT.md](DEVELOPMENT.md).
+
+---
+
+## Security
+
+All `unsafe` code sits in `src/sys.rs` and its submodules, the boundary
+to libc; the rest of the crate denies it. Miri and ThreadSanitizer run
+in CI, and ten million generated inputs go through the input decoder on
+every pull request. The crate has no dependencies, held by a CI job.
+Commits and release tags are SSH-signed (`KEYS.asc`), every Action is
+pinned by SHA, and releases are published by crates.io trusted
+publishing with SLSA build provenance and a CycloneDX SBOM. CodeQL,
+secret scanning and the OpenSSF Scorecard run on `main`.
+
+Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Documentation
+
+- [API reference](https://docs.rs/petitcarnets) on docs.rs, with an example on every item
+- [docs/go-to-rust.md](docs/go-to-rust.md): every Bubble Tea v2 name in Rust, and a program converted
+- [docs/migrating-from-bubbletea-rs.md](docs/migrating-from-bubbletea-rs.md): coming from the bubbletea-rs crate
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the [decision records](docs/adr/README.md): how it works inside, and why
+- [docs/issues.md](docs/issues.md): the Bubble Tea issues it addresses, with the test for each
+- [DEVELOPMENT.md](DEVELOPMENT.md): tools, the gate, tests, releases
+- [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+## Stability guarantees
+
+Versions rise by `0.0.1` per release. The public API is checked against
+the last release in CI (`scripts/semver-gate.sh`), and a breaking change
+passes only when the CHANGELOG declares it with a migration note.
+Renamed items keep their old name, deprecated, for one release. The bytes
+a program writes to the terminal are part of the contract: a change to
+them is a CHANGELOG entry even when no signature moves, and the
+bytes-per-frame gate catches it. The minimum Rust version is 1.85;
+raising it is a declared breaking change. Details in
+[docs/POLICIES.md](docs/POLICIES.md).
+
+---
+
+## License
+
+Dual-licensed under either:
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT License ([LICENSE-MIT](LICENSE-MIT) or <https://spdx.org/licenses/MIT.html>)
 
 at your option.
+
+Copyright &copy; 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>.
