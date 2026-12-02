@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# The cargo-fuzz targets, run by ClusterFuzzLite (.clusterfuzzlite/) on
+# every pull request. A separate, unpublished crate with its own
+# lockfile: libfuzzer-sys is a fuzz-only dependency (AGENTS.md 6.1) and
+# never reaches petitcarnets' own [dependencies].
+
+[package]
+name = "petitcarnets-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+petitcarnets = { path = "..", default-features = false }
+
+# Its own workspace, so the crate's build never sees it.
+[workspace]
+
+[[bin]]
+name = "input"
+path = "fuzz_targets/input.rs"
+test = false
+doc = false
+bench = false

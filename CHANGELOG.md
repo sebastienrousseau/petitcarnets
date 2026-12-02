@@ -3,6 +3,34 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
+## [0.0.11] - 2026-12-02
+
+### Added
+
+- petitcarnets.com: a product page and the manual, which is the files
+  of `docs/` rendered as they are, links rewritten, so `docs/` stays its
+  one source. Built with ssg 0.0.77 (`make site`, `site/`,
+  `scripts/site.py`) and deployed to GitHub Pages by Actions from `main`
+  (`pages.yml`). Every pull request builds it and fails on a page
+  without the author link, a broken internal link or an accessibility
+  issue.
+- Releases attach the provenance attestation's Sigstore bundle,
+  `petitcarnets-<version>.sigstore.json`, listed in `SHA256SUMS`, so the
+  provenance can be checked offline and OpenSSF Scorecard's
+  Signed-Releases check, which reads only release assets, can see it.
+- Coverage-guided fuzzing: a cargo-fuzz target for the input decoder
+  (`fuzz/`, an unpublished crate with its own lockfile, so the crate
+  still has no dependencies), run by ClusterFuzzLite on every pull
+  request with the input fixture as its seed corpus. Inputs that once
+  crashed it are replayed by `make check` (ADR 0004).
+
+### Changed
+
+- CI: github/codeql-action 4.39.5 and taiki-e/install-action 2.90.11,
+  each pinned by the commit its tag names (Dependabot #12 to #15).
+- Dependabot groups the GitHub Actions updates into one pull request a
+  week.
+
 ## [0.0.10] - 2026-12-02
 
 ### Added

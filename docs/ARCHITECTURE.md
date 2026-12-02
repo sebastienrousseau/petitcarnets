@@ -269,7 +269,9 @@ base codes, repeat); it prints as Go's `Key.String()`, so `k == "ctrl+c"`
 works. Grapheme clusters are split as `rivo/uniseg` splits them
 (`src/unicode/grapheme.rs`), so a typed emoji is one key. The decoder is
 checked against a fixture written by Go (`scripts/input-fixture`,
-`tests/fixtures/input.tsv`) and by a deterministic fuzz test.
+`tests/fixtures/input.tsv`), by a deterministic fuzz test, and by a
+cargo-fuzz target that ClusterFuzzLite runs on every pull request
+(`src/input/fuzz.rs`, `fuzz/`, [ADR 0004](adr/0004-coverage-guided-fuzzing.md)).
 
 ## Modes
 

@@ -17,7 +17,9 @@ make help
 
 Optional: `cargo-llvm-cov` (`make coverage`), `cargo-mutants`
 (`make mutants`), nightly Rust with `miri` and `rust-src` (`make miri`,
-`make tsan`), Go (to regenerate fixtures), and VHS (`make demo`).
+`make tsan`), Go (to regenerate fixtures), VHS (`make demo`), and the
+latest `ssg` (`cargo install ssg --locked`) for `make site`, which builds
+petitcarnets.com into `target/site/public` and checks it.
 
 ## The gate
 
@@ -37,6 +39,12 @@ Optional: `cargo-llvm-cov` (`make coverage`), `cargo-mutants`
 | `make docs-lint` | codespell, REUSE, markdownlint, actionlint, no em dash |
 | `make readme` | README.md follows README-TEMPLATE.md; the install snippet names the version |
 | `make sbom` | the CycloneDX SBOM is written and valid |
+
+Coverage-guided fuzzing needs a nightly toolchain and cargo-fuzz
+(ADR 0004): `cargo +nightly fuzz run -O input` from the repository
+root. CI runs it with ClusterFuzzLite on every pull request. An input
+that crashes it goes into `fuzz/regressions/input/` with the fix, and
+`make test` replays it.
 
 CI also runs what one machine usually cannot: musl, FreeBSD 15, Rust
 1.85 on Linux and macOS, coverage at 90 percent (`make coverage`), Miri

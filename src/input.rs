@@ -10,6 +10,8 @@
 
 mod control;
 mod csi;
+#[cfg(any(test, fuzzing))]
+pub(crate) mod fuzz;
 mod keys;
 mod kitty;
 mod mouse;

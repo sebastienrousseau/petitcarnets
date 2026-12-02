@@ -1,0 +1,16 @@
+# petitcarnets.com: the product page and the manual, built by ssg.
+#
+# Paths are relative to the repository root, where `make site` runs ssg.
+# The content directory is assembled under target/ by scripts/site.py:
+# site/content plus the manual rendered from docs/, so docs/ stays the
+# one source of the manual. Nothing built is committed.
+
+site_name = "petitcarnets"
+site_title = "petitcarnets: Bubble Tea v2 for Rust"
+site_description = "Terminal user interfaces in the Elm architecture (model, update, view), for Rust, with no dependencies, following Bubble Tea v2."
+base_url = "https://petitcarnets.com"
+language = "en-GB"
+
+content_dir = "target/site/content"
+template_dir = "site/_layouts"
+output_dir = "target/site/public"
