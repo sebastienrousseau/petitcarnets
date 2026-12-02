@@ -247,3 +247,37 @@ jobs:
       - name: The renderer writes the committed bytes per frame
         working-directory: scripts/bench
         run: cargo run --release --locked --no-default-features -- --check expected.tsv
+
+  # The repository standard's cheap checks: spelling, licences, Markdown,
+  # workflows, the README's shape and the SBOM (make docs-lint readme
+  # sbom). The tools are pinned to the versions DEVELOPMENT.md names.
+  docs-lint:
+    name: Docs lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install codespell, REUSE and actionlint
+        run: |
+          pipx install codespell==2.4.3
+          pipx install reuse==6.3.0
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: codespell, REUSE, markdownlint, actionlint, README shape, SBOM
+        run: make docs-lint readme sbom
+
+  links:
+    name: Links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check every link in the Markdown files (lychee.toml)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: "'*.md' 'docs/**/*.md'"
+          fail: true
