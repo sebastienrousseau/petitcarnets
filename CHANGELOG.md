@@ -70,6 +70,9 @@ exactly 0.0.1 above the previous one.
   out, with unviable mutants left out and a timeout never counted as
   killed. The first full run scored 85.7% (1,830 caught, 200 missed,
   106 timed out).
+- Miri no longer runs Unicode's conformance files: tens of thousands of
+  cases through table lookups the unit tests cover took the job past its
+  40 minutes.
 
 ### Fixed
 

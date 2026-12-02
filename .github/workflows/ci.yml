@@ -202,7 +202,10 @@ jobs:
       # skipped tests check thousands of fixture lines against Go (or a
       # hundred thousand inputs, or wake a program a hundred thousand
       # times) through code the other tests run too;
-      # under Miri they would take hours. The components (bubbles::) are
+      # under Miri they would take hours. The same holds for Unicode's
+      # conformance files (unicode::tests::ucd::), tens of thousands of
+      # cases through the table lookups the unit tests cover. The
+      # components (bubbles::) are
       # safe Rust with no FFI, checked against Go and stressed by the
       # other jobs, so they are not run here either. Isolation is off for
       # the golden files and the clock.
@@ -215,7 +218,7 @@ jobs:
           --skip fuzz_a_hundred_thousand_inputs
           --skip a_long_sequence_of_instant_commands
           --skip a_program_that_never_idles_is_reported
-          --skip bubbles::
+          --skip bubbles:: --skip unicode::tests::ucd::
 
   tsan:
     name: ThreadSanitizer

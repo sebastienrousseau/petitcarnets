@@ -78,7 +78,8 @@ coverage: ## Line coverage of the library, at least 90% (Linux; needs cargo-llvm
 miri: ## Undefined behaviour checks (nightly, as CI runs them)
 	MIRIFLAGS=-Zmiri-disable-isolation $(CARGO) +nightly miri test --lib --test harness --test golden --test runtime -- \
 	  --skip every_fixture_line --skip widths_and_tokens_match_go --skip fuzz_a_hundred_thousand_inputs \
-	  --skip a_long_sequence_of_instant_commands --skip a_program_that_never_idles_is_reported --skip bubbles::
+	  --skip a_long_sequence_of_instant_commands --skip a_program_that_never_idles_is_reported --skip bubbles:: \
+	  --skip unicode::tests::ucd::
 
 tsan: ## Data race checks (nightly, Linux x86-64)
 	RUSTFLAGS=-Zsanitizer=thread TSAN_OPTIONS=halt_on_error=1 \
