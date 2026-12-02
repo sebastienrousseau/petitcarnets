@@ -11,7 +11,9 @@ exactly 0.0.1 above the previous one.
   component (a release pipeline with a spinner and a blended progress
   bar, a filtered list, a table of the bytes each renderer writes per
   frame, a text area), switched by key, digit or mouse click, with help
-  that follows the tab.
+  that follows the tab. It is the README demo now, rendered by
+  `make demo` from `.github/demo.tape` as a GIF for the README and as
+  WebM and MP4 for petitcarnets.com.
 
 ### Fixed
 
