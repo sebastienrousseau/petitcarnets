@@ -298,26 +298,3 @@ impl Style {
         usize::from(top + bottom + m_top + m_bottom) + b_top + b_bottom
     }
 }
-
-/// The name this crate used before 0.0.9, kept for one release.
-impl Style {
-    /// Renamed to [`Style::border_foreground`], as Lip Gloss names it.
-    ///
-    /// ```
-    /// use petitcarnets as tea;
-    /// use tea::style::{Color, Style};
-    ///
-    /// assert_eq!(
-    ///     Style::new().border_fg(Color::RED),
-    ///     Style::new().border_foreground(Color::RED)
-    /// );
-    /// ```
-    #[must_use]
-    #[deprecated(
-        since = "0.0.9",
-        note = "renamed to border_foreground, as Lip Gloss/Bubble Tea names it"
-    )]
-    pub const fn border_fg(self, color: Color) -> Self {
-        self.border_foreground(color)
-    }
-}

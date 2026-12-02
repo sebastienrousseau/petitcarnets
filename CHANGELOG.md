@@ -30,6 +30,11 @@ exactly 0.0.1 above the previous one.
 
 ### Changed
 
+- Breaking: the names deprecated in 0.0.9 are removed, as 0.0.9 said
+  they would be. To migrate, rename `Style::fg`, `Style::bg`,
+  `Style::dim` and `Style::border_fg` to `foreground`, `background`,
+  `faint` and `border_foreground`, and `Program::without_suspend()` to
+  `with_suspend(false)`; the bytes written are the same.
 - The README follows the portfolio's README template: badges, a demo
   rendered from `.github/demo.tape` (`make demo`), Install,
   Requirements, Quick Start, comparison, benchmarks, When not to use,
