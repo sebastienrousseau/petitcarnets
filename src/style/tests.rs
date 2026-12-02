@@ -170,3 +170,23 @@ fn blocks_join_cut_wrap_and_measure() {
     assert_eq!(wrap("ab  ", 10), "ab  ");
     assert_eq!(truncate_with("字字字", 4, "…"), "字…\x1b[0m");
 }
+
+/// Lip Gloss v2.0.6, `Style.Render` with a border: trailing spaces that
+/// do not fit are dropped and the codes after them stay on the line, so
+/// a background closes before the border. Outputs from Go.
+#[test]
+fn wrap_keeps_trailing_codes_on_the_line_as_lip_gloss_does() {
+    let line = "\x1b[40mhi\x1b[0m\x1b[40m      \x1b[0m";
+    assert_eq!(wrap(line, 6), "\x1b[40mhi\x1b[0m\x1b[40m\x1b[0m");
+    assert_eq!(wrap(line, 8), line, "spaces that fit are kept");
+    let boxed = Style::new().border(Border::ROUNDED).width(8);
+    assert_eq!(
+        boxed.render(line),
+        "╭──────╮\n│\x1b[40mhi\x1b[0m\x1b[40m\x1b[0m    │\n╰──────╯"
+    );
+    let padded = boxed.padding(0, 1).width(10);
+    assert_eq!(
+        padded.render(line),
+        "╭────────╮\n│ \x1b[40mhi\x1b[0m\x1b[40m\x1b[0m     │\n╰────────╯"
+    );
+}

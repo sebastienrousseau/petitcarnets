@@ -5,6 +5,15 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.12] - Unreleased
 
+### Fixed
+
+- `style::wrap`, and so `Style::render` with a width: escape codes after
+  trailing spaces that no longer fit (the reset closing a background,
+  say) went onto a line of their own, so the background stayed on across
+  the padding and the border. They now stay on the line and the spaces
+  that do not fit are dropped, as Lip Gloss v2.0.6 does; a test checks
+  four outputs taken from Go. Text without escape codes wraps as before.
+
 ## [0.0.11] - 2026-12-02
 
 ### Added

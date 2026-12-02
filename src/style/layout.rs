@@ -264,18 +264,36 @@ impl Wrapper {
     }
 
     /// Moves the word onto the line, or onto a new line if it does not
-    /// fit after the spaces.
+    /// fit after the spaces. A word of escape codes alone stays on the
+    /// line, and the spaces that do not fit are dropped, as Lip Gloss
+    /// does, so a style still closes on the line it opened on.
     fn flush_word(&mut self) {
         if self.word.is_empty() {
             return;
         }
         let gap = self.gap();
-        if self.line_width > 0 && self.line_width + gap + self.word_width > self.columns {
+        let visible = self.word_width > 0;
+        if self.fits(gap) || (visible && self.line_width == 0) {
+            self.push_gap(gap);
+        } else if visible {
             self.break_line();
-        } else {
-            self.line.push_str(&" ".repeat(gap));
-            self.line_width += gap;
         }
+        self.take_word();
+    }
+
+    /// Whether the word fits on the line after `gap` spaces.
+    const fn fits(&self, gap: usize) -> bool {
+        self.line_width + gap + self.word_width <= self.columns
+    }
+
+    /// Puts `gap` spaces at the end of the line.
+    fn push_gap(&mut self, gap: usize) {
+        self.line.push_str(&" ".repeat(gap));
+        self.line_width += gap;
+    }
+
+    /// Puts the word at the end of the line.
+    fn take_word(&mut self) {
         self.line.push_str(&std::mem::take(&mut self.word));
         self.line_width += std::mem::take(&mut self.word_width);
         self.spaces = 0;
