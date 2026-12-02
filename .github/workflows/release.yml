@@ -94,17 +94,25 @@ jobs:
       # check a download with `gh attestation verify <file>
       # --repo sebastienrousseau/petitcarnets`.
       - name: Attest build provenance
+        id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             ${{ steps.crate.outputs.file }}
             ${{ steps.sbom.outputs.file }}
       # The assets the maintainer attaches to the GitHub release, with
-      # the SHA-256 sums its Checksums section lists.
+      # the SHA-256 sums its Checksums section lists. The attestation's
+      # Sigstore bundle goes with them, so the provenance can be checked
+      # offline (`gh attestation verify --bundle`) and is seen by tools
+      # that read only release assets, such as OpenSSF Scorecard.
       - name: Collect the release assets
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          test -s "$BUNDLE"
           mkdir -p release-assets
           cp "${{ steps.crate.outputs.file }}" "${{ steps.sbom.outputs.file }}" release-assets/
+          cp "$BUNDLE" "release-assets/petitcarnets-${GITHUB_REF_NAME#v}.sigstore.json"
           (cd release-assets && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

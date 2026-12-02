@@ -60,3 +60,6 @@ writes escape sequences back. In scope:
   on `main`, after the maintainer approves the deployment. The release
   carries SLSA build provenance and a CycloneDX SBOM; check a download with
   `gh attestation verify petitcarnets-<version>.crate --repo sebastienrousseau/petitcarnets`.
+  From 0.0.11 the release also carries the attestation's Sigstore bundle,
+  `petitcarnets-<version>.sigstore.json`, to check it offline: add
+  `--bundle petitcarnets-<version>.sigstore.json`.

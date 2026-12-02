@@ -14,6 +14,10 @@ exactly 0.0.1 above the previous one.
   (`pages.yml`). Every pull request builds it and fails on a page
   without the author link, a broken internal link or an accessibility
   issue.
+- Releases attach the provenance attestation's Sigstore bundle,
+  `petitcarnets-<version>.sigstore.json`, listed in `SHA256SUMS`, so the
+  provenance can be checked offline and OpenSSF Scorecard's
+  Signed-Releases check, which reads only release assets, can see it.
 
 ### Changed
 
