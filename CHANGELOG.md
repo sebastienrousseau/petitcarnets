@@ -9,6 +9,8 @@ exactly 0.0.1 above the previous one.
 
 - CI: github/codeql-action 4.39.5 and taiki-e/install-action 2.90.11,
   each pinned by the commit its tag names (Dependabot #12 to #15).
+- Dependabot groups the GitHub Actions updates into one pull request a
+  week.
 
 ## [0.0.10] - 2026-12-02
 
