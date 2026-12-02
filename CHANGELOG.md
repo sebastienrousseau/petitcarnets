@@ -15,6 +15,10 @@ exactly 0.0.1 above the previous one.
   Fullwidth code point of `EastAsianWidth.txt` 17.0.0 (two cells; the
   nonspacing marks it also lists take none, in Go and here). All passed
   with no change to the tables.
+- The `notes` example: a text area to write a note in, a viewport over
+  a long guide that scrolls with Bubbles' keys, and a progress bar
+  following an export task, composed with `Cmd::map` and `Msg::route`;
+  its golden tests check both key maps against Bubbles v2.2.2.
 - The repository standard's files: `SECURITY.md` (private reporting,
   response within 7 days, assessment within 30), `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `SUPPORT.md`, `AGENTS.md`,
@@ -56,6 +60,10 @@ exactly 0.0.1 above the previous one.
 
 ### Fixed
 
+- `style::cut` no longer drops a text's own closing `\x1b[0m` when
+  nothing is cut off the right, so a heading's bold and colour stop at
+  the end of its line in a viewport scrolled sideways (Go's `ansi.Cut`
+  keeps it too).
 - `tests/fixtures/unicode/README.md` is no longer in the published
   crate: Cargo's `README.md` include matched it as well as the root's.
 - The crate documentation said FreeBSD was not yet tested; it has been
