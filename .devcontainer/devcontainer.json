@@ -1,0 +1,10 @@
+{
+  "name": "petitcarnets",
+  "build": { "dockerfile": "Dockerfile" },
+  "postCreateCommand": "make help",
+  "customizations": {
+    "vscode": {
+      "extensions": ["rust-lang.rust-analyzer", "DavidAnson.vscode-markdownlint", "editorconfig.editorconfig"]
+    }
+  }
+}

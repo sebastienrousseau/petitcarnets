@@ -39,6 +39,9 @@ exactly 0.0.1 above the previous one.
   written by `scripts/sbom.py`, no tool added), attested with the
   `.crate`, and a `SHA256SUMS`.
 - The README's Rust blocks compile as doc tests.
+- A dev container (`.devcontainer/`): the official Rust image pinned by
+  digest, with the tools `make check` runs pinned by version and, where
+  downloaded, by SHA-256. Dependabot keeps the image current.
 
 ### Changed
 
