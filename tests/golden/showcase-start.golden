@@ -1,0 +1,24 @@
+size 72x20, alternate screen
+cursor 5,6 hidden, style 0
+modes 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------------------
+
+  petitcarnets    1 Ship   2 Components   3 Bench   4 Notes
+
+  ╭──────────────────────────────────────────────────────────────────╮
+  │ Shipping petitcarnets                                            │
+  │                                                                  │
+  │ ⣽ fmt      rustfmt, no diff                                      │
+  │ · clippy   pedantic, warnings are errors                         │
+  │ · test     unit, golden, real-terminal and doc tests             │
+  │ · miri     no undefined behaviour in the unsafe module           │
+  │ · fuzz     libFuzzer with AddressSanitizer                       │
+  │ · semver   no unannounced API break                              │
+  │ · package  zero dependencies in cargo tree                       │
+  │                                                                  │
+  │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%     │
+  │                                                                  │
+  │ Step 1 of 7                                                      │
+  ╰──────────────────────────────────────────────────────────────────╯
+  tab next tab • shift+tab previous • q quit

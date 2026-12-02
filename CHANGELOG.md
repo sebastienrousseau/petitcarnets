@@ -5,6 +5,14 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.12] - Unreleased
 
+### Added
+
+- `examples/showcase.rs`: a release console in four tabs, each a
+  component (a release pipeline with a spinner and a blended progress
+  bar, a filtered list, a table of the bytes each renderer writes per
+  frame, a text area), switched by key, digit or mouse click, with help
+  that follows the tab.
+
 ### Fixed
 
 - `style::wrap`, and so `Style::render` with a width: escape codes after

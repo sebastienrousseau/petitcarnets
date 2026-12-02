@@ -70,6 +70,7 @@ Original to petitcarnets, not ports of a Go example:
 | Example | What it shows | Tests |
 | --- | --- | --- |
 | [examples/notes.rs](../examples/notes.rs) | A text area, a viewport over a long rendered guide and a progress bar following an export task, composed with `Cmd::map` and `Msg::route`, each with Bubbles' default key map and the focused one's help | `tests/bubbles_examples.rs` (`tests/bubbles_examples/notes.rs`): `notes_types_a_note_over_several_lines_with_wide_characters` and four more |
+| [examples/showcase.rs](../examples/showcase.rs) | The README demo: four tabs, each a component (a release pipeline with a spinner and a blended progress bar, a filtered list, a table, a text area), switched by key, digit or mouse click, with help that follows the tab | `tests/bubbles_examples.rs` (`tests/bubbles_examples/showcase.rs`): `showcase_runs_the_pipeline_to_the_end_and_again` and five more |
 
 The differences worth knowing, each said in the example's header:
 

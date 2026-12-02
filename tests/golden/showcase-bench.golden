@@ -1,0 +1,24 @@
+size 72x20, alternate screen
+cursor 62,7 hidden, style 0
+modes 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------------------
+
+  petitcarnets    1 Ship   2 Components   3 Bench   4 Notes
+
+  ╭──────────────────────────────────────────────────────────────────╮
+  │  scenario    petitcarnets    Bubble Tea    bubbletea-rs          │
+  │  counter     4.2             2.3           53.9                  │
+  │  list        31.7            32.4          236.0                 │
+  │  log         659.3           1230.4        1253.0                │
+  │  spinner     4.0             5.0           37.0                  │
+  │  full        1948.0          1948.0        1949.0                │
+  │ Mean bytes per frame, inline, 80x24 (docs/BENCHMARKS.md)         │
+  │                                                                  │
+  │                                                                  │
+  │                                                                  │
+  │                                                                  │
+  │                                                                  │
+  │                                                                  │
+  ╰──────────────────────────────────────────────────────────────────╯
+  tab next tab • shift+tab previous • ↑/↓ rows • q quit

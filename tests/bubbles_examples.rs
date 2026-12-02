@@ -20,25 +20,30 @@ mod realtime;
 mod send_msg;
 #[path = "../examples/set-terminal-color.rs"]
 mod set_terminal_color;
+#[path = "../examples/showcase.rs"]
+mod showcase;
 #[path = "../examples/split-editors.rs"]
 mod split_editors;
 
 #[path = "bubbles_examples/notes.rs"]
 mod notes_tests;
+#[path = "bubbles_examples/showcase.rs"]
+mod showcase_tests;
 
 /// Naming each example's `main` keeps it from counting as unused here.
 #[test]
 fn every_included_example_keeps_its_main() {
-    let mains: [fn() -> Result<(), tea::Error>; 7] = [
+    let mains: [fn() -> Result<(), tea::Error>; 8] = [
         composable_views::main,
         notes::main,
         prevent_quit::main,
         realtime::main,
         send_msg::main,
         set_terminal_color::main,
+        showcase::main,
         split_editors::main,
     ];
-    assert_eq!(mains.len(), 7);
+    assert_eq!(mains.len(), 8);
 }
 
 fn ms(n: u64) -> Duration {

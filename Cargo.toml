@@ -120,6 +120,10 @@ required-features = ["bubbles"]
 name = "notes"
 required-features = ["bubbles"]
 
+[[example]]
+name = "showcase"
+required-features = ["bubbles"]
+
 [[test]]
 name = "bubbles"
 required-features = ["bubbles"]
