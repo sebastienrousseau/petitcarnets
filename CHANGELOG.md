@@ -5,6 +5,16 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.11] - Unreleased
 
+### Added
+
+- petitcarnets.com: a product page and the manual, which is the files
+  of `docs/` rendered as they are, links rewritten, so `docs/` stays its
+  one source. Built with ssg 0.0.77 (`make site`, `site/`,
+  `scripts/site.py`) and deployed to GitHub Pages by Actions from `main`
+  (`pages.yml`). Every pull request builds it and fails on a page
+  without the author link, a broken internal link or an accessibility
+  issue.
+
 ### Changed
 
 - CI: github/codeql-action 4.39.5 and taiki-e/install-action 2.90.11,

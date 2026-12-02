@@ -1,0 +1,50 @@
+/* petitcarnets.com. One stylesheet, light and dark from the system
+   setting, no web fonts. */
+:root {
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #57606a;
+  --line: #d0d7de;
+  --code-bg: #f3f4f6;
+  --link: #0a58ca;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9da7b3;
+    --line: #30363d;
+    --code-bg: #161b22;
+    --link: #6cb6ff;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--link); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: .5rem; }
+.site-header { border-bottom: 1px solid var(--line); }
+.nav {
+  max-width: 52rem; margin: 0 auto; padding: .75rem 1rem;
+  display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
+}
+.nav .brand { font-weight: 700; color: var(--fg); text-decoration: none; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.prose h1 { font-size: 2rem; line-height: 1.2; margin: .5rem 0 1rem; }
+.prose h2 { margin-top: 2.25rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); }
+.prose img { max-width: 100%; height: auto; }
+.prose code { font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: .1em .3em; border-radius: 4px; }
+.prose pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-radius: 6px; line-height: 1.45; }
+.prose pre code { background: none; padding: 0; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; }
+.prose th, .prose td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+.prose blockquote { margin: 1rem 0; padding: 0 1rem; color: var(--muted); border-left: 3px solid var(--line); }
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.site-footer p { max-width: 52rem; margin: 0 auto; padding: 1rem; }

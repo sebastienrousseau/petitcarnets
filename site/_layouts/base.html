@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://raw.githubusercontent.com; font-src 'self'; connect-src 'self'; form-action 'none'"
+    />
+    <meta name="description" content="{{description}}" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="{{permalink}}" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="site-header">
+      <nav class="nav" aria-label="Site">
+        <a class="brand" href="/">petitcarnets</a>
+        <ul>
+          <li><a href="/manual/">Manual</a></li>
+          <li><a href="https://docs.rs/petitcarnets">API</a></li>
+          <li><a href="https://crates.io/crates/petitcarnets">crates.io</a></li>
+          <li><a href="https://github.com/sebastienrousseau/petitcarnets">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      {{#block "main"}}{{/block}}
+    </main>
+    <footer class="site-footer">
+      <p>© 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>. petitcarnets is MIT OR Apache-2.0.</p>
+    </footer>
+  </body>
+</html>

@@ -17,7 +17,9 @@ make help
 
 Optional: `cargo-llvm-cov` (`make coverage`), `cargo-mutants`
 (`make mutants`), nightly Rust with `miri` and `rust-src` (`make miri`,
-`make tsan`), Go (to regenerate fixtures), and VHS (`make demo`).
+`make tsan`), Go (to regenerate fixtures), VHS (`make demo`), and the
+latest `ssg` (`cargo install ssg --locked`) for `make site`, which builds
+petitcarnets.com into `target/site/public` and checks it.
 
 ## The gate
 
