@@ -3,6 +3,42 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
+## [0.0.12] - Unreleased
+
+### Added
+
+- `examples/showcase.rs`: a release console in four tabs, each a
+  component (a release pipeline with a spinner and a blended progress
+  bar, a filtered list, a table of the bytes each renderer writes per
+  frame, a text area), switched by key, digit or mouse click, with help
+  that follows the tab. It is the README demo now, rendered by
+  `make demo` from `.github/demo.tape` as a GIF for the README and as
+  WebM and MP4 for petitcarnets.com.
+
+- petitcarnets.com rebuilt on the Cipher theme's foundation (Skeletonic
+  CSS, same-origin assets, one Content Security Policy): the showcase
+  recording as the hero, the Go and Rust counters side by side, a
+  gallery of six examples recorded from a terminal, the bytes-per-frame
+  benchmark as a chart and a table, the comparison with the other crates
+  (where petitcarnets loses included), and questions and answers. It
+  has structured data (`SoftwareSourceCode`, `FAQPage`, `TechArticle`
+  and breadcrumbs on the manual), a social card, a light and a dark
+  scheme, and an `llms.txt` in the llmstxt.org shape. `make gallery`
+  re-records the pictures, and `make site` now also fails when an asset
+  does not match its SRI hash.
+- `make lighthouse` and a Lighthouse step in the Pages workflow: every
+  page of the site must score 100 for performance, accessibility, best
+  practices and SEO, mobile and desktop (ADR 0005).
+
+### Fixed
+
+- `style::wrap`, and so `Style::render` with a width: escape codes after
+  trailing spaces that no longer fit (the reset closing a background,
+  say) went onto a line of their own, so the background stayed on across
+  the padding and the border. They now stay on the line and the spaces
+  that do not fit are dropped, as Lip Gloss v2.0.6 does; a test checks
+  four outputs taken from Go. Text without escape codes wraps as before.
+
 ## [0.0.11] - 2026-12-02
 
 ### Added

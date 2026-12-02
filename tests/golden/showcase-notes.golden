@@ -1,0 +1,24 @@
+size 72x20, alternate screen
+cursor 28,6 hidden, style 0
+modes 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------------------
+
+  petitcarnets    1 Ship   2 Components   3 Bench   4 Notes
+
+  ╭──────────────────────────────────────────────────────────────────╮
+  │ Notes                                                            │
+  │                                                                  │
+  │ ┃   1 q is a letter here                                         │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  │ ┃                                                                │
+  ╰──────────────────────────────────────────────────────────────────╯
+  tab next tab • shift+tab previous

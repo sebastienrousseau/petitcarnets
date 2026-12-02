@@ -17,9 +17,16 @@ make help
 
 Optional: `cargo-llvm-cov` (`make coverage`), `cargo-mutants`
 (`make mutants`), nightly Rust with `miri` and `rust-src` (`make miri`,
-`make tsan`), Go (to regenerate fixtures), VHS (`make demo`), and the
-latest `ssg` (`cargo install ssg --locked`) for `make site`, which builds
-petitcarnets.com into `target/site/public` and checks it.
+`make tsan`), Go (to regenerate fixtures), VHS (`make demo`, which
+records the showcase example for the README and the site), ImageMagick,
+cwebp and Chrome as well for `make gallery` (the site's component
+pictures, its poster frame and its social card), and the latest `ssg`
+(`cargo install ssg --locked`) for `make site`, which builds
+petitcarnets.com into `target/site/public` and checks it. With Node and
+Chrome, `make lighthouse` then fails unless every page scores 100 on
+Lighthouse's four categories, mobile and desktop
+([ADR 0005](docs/adr/0005-lighthouse-ci-for-the-site.md)); CI runs it on
+every pull request.
 
 ## The gate
 

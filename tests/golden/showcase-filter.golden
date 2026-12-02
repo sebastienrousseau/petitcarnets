@@ -1,0 +1,24 @@
+size 72x20, alternate screen
+cursor 10,16 hidden, style 0
+modes 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------------------
+
+  petitcarnets    1 Ship   2 Components   3 Bench   4 Notes
+
+  ╭──────────────────────────────────────────────────────────────────╮
+  │   Filter: ta                                                     │
+  │                                                                  │
+  │   3 items • 10 filtered                                          │
+  │                                                                  │
+  │   table                                                          │
+  │   Rows and columns that scroll and select                        │
+  │                                                                  │
+  │   textarea                                                       │
+  │   Many lines, wide characters, soft wrap                         │
+  │                                                                  │
+  │                                                                  │
+  │                                                                  │
+  │   ••                                                             │
+  ╰──────────────────────────────────────────────────────────────────╯
+  tab next tab • shift+tab previous • / filter • q quit

@@ -7,6 +7,10 @@ site/content with @VERSION@ set from Cargo.toml, plus the manual, one page per f
 with front matter added and links rewritten. docs/ stays the one
 source of the manual; nothing generated is committed.
 
+`publish` runs after ssg: it copies site/assets into the built site
+and writes llms.txt in the llmstxt.org shape (a title, a summary, then
+sections of links), which ssg's own does not follow.
+
 `check` reads the built site in target/site/public and fails when a
 page lacks the author link, when ssg's accessibility report has an
 issue, or when an internal link points at nothing.
@@ -14,6 +18,8 @@ issue, or when an internal link points at nothing.
 Standard library only.
 """
 
+import base64
+import hashlib
 import html.parser
 import json
 import re
@@ -40,6 +46,7 @@ MANUAL = [
     ("adr/0002-process-wide-width-method.md", "Design"),
     ("adr/0003-bubble-tea-v2-names.md", "Design"),
     ("adr/0004-coverage-guided-fuzzing.md", "Design"),
+    ("adr/0005-lighthouse-ci-for-the-site.md", "Design"),
     ("BENCHMARKS.md", "Evidence"),
     ("COMPARISON.md", "Evidence"),
     ("issues.md", "Evidence"),
@@ -90,8 +97,10 @@ def page(doc):
     head = (
         "---\n"
         f'title: "{title}: petitcarnets manual"\n'
+        f'headline: "{title}"\n'
         f'description: "{description}"\n'
         'layout: "page"\nlanguage: "en-GB"\nauthor: "Sebastien Rousseau"\n'
+        'og_type: "article"\n'
         "---\n\n"
     )
     return title, head + text
@@ -102,6 +111,8 @@ def manual_index(titles):
     lines = [
         "---",
         'title: "The petitcarnets manual"',
+        'headline: "The petitcarnets manual"',
+        'og_type: "article"',
         'description: "Guides, design, evidence and policies for petitcarnets, '
         'rendered from the repository\'s docs."',
         'layout: "page"', 'language: "en-GB"', 'author: "Sebastien Rousseau"',
@@ -145,14 +156,61 @@ def assemble():
     print(f"site: assembled {len(MANUAL)} manual pages")
 
 
+SITE = "https://petitcarnets.com"
+
+LLMS_HEAD = """# petitcarnets
+
+> Bubble Tea v2 for Rust: terminal user interfaces in the Elm
+> architecture (model, update, view), with no dependencies.
+
+petitcarnets follows Bubble Tea v2.2.0 and Bubbles v2.2.2: the same names
+(Program, Model, Msg, Cmd, View), key strings and behaviour. It has
+thirteen Bubbles components behind the `bubbles` feature, needs Rust
+1.85 or later, runs on Linux, macOS and FreeBSD (no Windows yet), and is
+MIT OR Apache-2.0. Install: `cargo add petitcarnets`.
+"""
+
+LLMS_TAIL = """
+## API
+
+- [API reference](https://docs.rs/petitcarnets): every public item, with examples, on docs.rs
+
+## Optional
+
+- [Source](https://github.com/sebastienrousseau/petitcarnets): the repository, issues and releases
+- [Changelog](https://github.com/sebastienrousseau/petitcarnets/blob/main/CHANGELOG.md): every release, breaking changes with migration notes
+- [crates.io](https://crates.io/crates/petitcarnets): the published crate
+"""
+
+
+def llms_txt():
+    """llms.txt: the manual's pages by section, with their descriptions."""
+    lines = [LLMS_HEAD]
+    section = None
+    for doc, sec in MANUAL:
+        if sec != section:
+            lines += ["", f"## {sec}", ""]
+            section = sec
+        text = (DOCS / doc).read_text(encoding="utf-8")
+        title, description = front_matter(text)
+        lines.append(f"- [{title}]({SITE}{url_of(doc)}): {description}")
+    return "\n".join(lines) + "\n" + LLMS_TAIL
+
+
+def publish():
+    shutil.copytree(ROOT / "site" / "assets", PUBLIC / "assets", dirs_exist_ok=True)
+    (PUBLIC / "llms.txt").write_text(llms_txt(), encoding="utf-8")
+    print("site: published assets and llms.txt")
+
+
 class Links(html.parser.HTMLParser):
     def __init__(self):
         super().__init__()
         self.hrefs = []
 
     def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            self.hrefs.extend(v for k, v in attrs if k == "href" and v)
+        wanted = {"a": "href", "img": "src", "source": "src", "video": "poster", "link": "href"}
+        self.hrefs.extend(v for k, v in attrs if k == wanted.get(tag) and v)
 
 
 def broken_links(page_file):
@@ -170,6 +228,21 @@ def broken_links(page_file):
     return bad
 
 
+SRI = re.compile(r'<(?:script|link)\b[^>]*?(?:src|href)="(/[^"]+)"[^>]*?integrity="([^"]+)"')
+
+
+def bad_integrity(text):
+    """Same-origin assets in one page whose file does not match its SRI
+    hash: a browser would refuse to run or apply them."""
+    bad = []
+    for url, integrity in SRI.findall(text):
+        data = (PUBLIC / url.lstrip("/")).read_bytes()
+        real = "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode()
+        if real != integrity:
+            bad.append(url)
+    return bad
+
+
 def check():
     problems = []
     pages = sorted(PUBLIC.rglob("*.html"))
@@ -183,6 +256,7 @@ def check():
         if "@VERSION@" in text:
             problems.append(f"{rel}: @VERSION@ left unset")
         problems += [f"{rel}: broken link {h}" for h in broken_links(p)]
+        problems += [f"{rel}: SRI hash does not match {u}" for u in bad_integrity(text)]
     report = json.loads((PUBLIC / "accessibility-report.json").read_text())
     if report.get("total_issues", 1) != 0:
         problems.append(f"accessibility: {report.get('total_issues')} issue(s)")
@@ -190,8 +264,8 @@ def check():
         print("site:", line)
     if problems:
         sys.exit(f"site: {len(problems)} problem(s)")
-    print(f"site: {len(pages)} pages, author link on each, no broken links, 0 accessibility issues")
+    print(f"site: {len(pages)} pages, author link on each, no broken links, SRI hashes match, 0 accessibility issues")
 
 
 if __name__ == "__main__":
-    {"assemble": assemble, "check": check}[sys.argv[1]]()
+    {"assemble": assemble, "publish": publish, "check": check}[sys.argv[1]]()

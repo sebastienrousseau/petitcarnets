@@ -26,7 +26,7 @@ crates.io, npm and other registries, which do not resolve relative paths.
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/petitcarnets/main/.github/demo.gif" alt="The counter example: cargo run --example counter, the up and down keys change the count, q quits and the program prints the final count" width="100%" />
+  <img src="https://raw.githubusercontent.com/sebastienrousseau/petitcarnets/main/.github/demo.gif" alt="The showcase example, cargo run --example showcase: a release pipeline runs with a spinner and a blended progress bar, a list of components is filtered, a benchmark table moves, a note is typed, and the pipeline runs again" width="100%" />
 </p>
 
 ---
@@ -69,7 +69,7 @@ crates.io, npm and other registries, which do not resolve relative paths.
 
 ```toml
 [dependencies]
-petitcarnets = "0.0.11"
+petitcarnets = "0.0.12"
 ```
 
 Or `cargo add petitcarnets`. The components (`bubbles`) are a default
