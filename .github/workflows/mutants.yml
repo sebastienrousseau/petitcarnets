@@ -49,3 +49,34 @@ jobs:
         with:
           name: mutants.out-${{ matrix.shard }}
           path: mutants.out
+
+  # The score across all eight shards, held at a threshold: caught over
+  # caught, missed and timed out (a timeout is never counted as caught).
+  # The reports are read with the GitHub CLI already on the runner, so the
+  # job adds no action.
+  score:
+    name: Mutation score against the threshold
+    needs: mutants
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      # Measured 85.7% on run 46842934811 (2026-12-02): 1,830 caught,
+      # 200 missed, 106 timed out and counted as not killed. Raise it
+      # as missed mutants get tests; never lower it.
+      MUTATION_MIN: "85"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download every shard's report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --dir reports --pattern 'mutants.out-*'
+      - name: Score against the threshold
+        run: |
+          set -euo pipefail
+          python3 scripts/mutation-score.py --min "$MUTATION_MIN" reports/mutants.out-*/ | tee -a "$GITHUB_STEP_SUMMARY"

@@ -42,7 +42,7 @@ CI also runs what one machine usually cannot: musl, FreeBSD 15, Rust
 1.85 on Linux and macOS, coverage at 90 percent (`make coverage`), Miri
 (`make miri`), ThreadSanitizer (`make tsan`), the real-terminal suite
 (`make pty`) and `make linkcheck`. Mutation testing (`make mutants`)
-runs weekly in eight shards.
+runs weekly in eight shards, and fails below a score of 85%.
 
 ## Tests
 

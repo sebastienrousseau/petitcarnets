@@ -65,6 +65,11 @@ exactly 0.0.1 above the previous one.
 - Every GitHub Action is pinned by commit SHA.
 - The weekly mutation run is split into eight shards: the 2,473 mutants
   did not finish inside one job's six hours.
+- The mutation run now fails below a score of 85%
+  (`scripts/mutation-score.py`): caught over caught, missed and timed
+  out, with unviable mutants left out and a timeout never counted as
+  killed. The first full run scored 85.7% (1,830 caught, 200 missed,
+  106 timed out).
 
 ### Fixed
 
