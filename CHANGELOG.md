@@ -7,6 +7,14 @@ exactly 0.0.1 above the previous one.
 
 ### Added
 
+- Unicode's own conformance files run as tests: every line of
+  `GraphemeBreakTest` 17.0.0 (766 cases, the segmenter that measures
+  text) and 15.0.0 (602, the one that splits input), every
+  fully-qualified emoji of `emoji-test.txt` 17.0.0 (3,944, one cluster,
+  as wide as Go's `x/ansi` measures it), and every assigned Wide or
+  Fullwidth code point of `EastAsianWidth.txt` 17.0.0 (two cells; the
+  nonspacing marks it also lists take none, in Go and here). All passed
+  with no change to the tables.
 - The repository standard's files: `SECURITY.md` (private reporting,
   response within 7 days, assessment within 30), `CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `SUPPORT.md`, `AGENTS.md`,
