@@ -54,8 +54,8 @@
 //! (`ARCHITECTURE.md`), the Bubble Tea issues it addresses (`issues.md`),
 //! and Bubble Tea's examples ported (`examples.md`).
 //!
-//! *Petits carnets*: little notebooks. Linux and macOS for now; the
-//! FreeBSD support in the code is not yet tested.
+//! *Petits carnets*: little notebooks. Linux, macOS and FreeBSD, each
+//! tested in CI; Windows is not supported yet.
 
 #![deny(missing_docs)]
 
