@@ -81,10 +81,32 @@ jobs:
             exit 1
           fi
           echo "file=$file" >> "$GITHUB_OUTPUT"
-      # SLSA build provenance for that .crate: anyone can check a
-      # download with `gh attestation verify <file>.crate
+      # The CycloneDX SBOM of that .crate (one component: the crate has
+      # no dependencies), written by an in-house script, no tool added.
+      - name: Write the SBOM
+        id: sbom
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          out="target/package/petitcarnets-${version}.cdx.json"
+          python3 scripts/sbom.py --check --crate "${{ steps.crate.outputs.file }}" --out "$out"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+      # SLSA build provenance for the .crate and its SBOM: anyone can
+      # check a download with `gh attestation verify <file>
       # --repo sebastienrousseau/petitcarnets`.
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: ${{ steps.crate.outputs.file }}
+          subject-path: |
+            ${{ steps.crate.outputs.file }}
+            ${{ steps.sbom.outputs.file }}
+      # The assets the maintainer attaches to the GitHub release, with
+      # the SHA-256 sums its Checksums section lists.
+      - name: Collect the release assets
+        run: |
+          mkdir -p release-assets
+          cp "${{ steps.crate.outputs.file }}" "${{ steps.sbom.outputs.file }}" release-assets/
+          (cd release-assets && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: release-assets
