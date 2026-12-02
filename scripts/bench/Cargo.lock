@@ -347,7 +347,7 @@ dependencies = [
 
 [[package]]
 name = "petitcarnets"
-version = "0.0.10"
+version = "0.0.11"
 
 [[package]]
 name = "petitcarnets-bench"
