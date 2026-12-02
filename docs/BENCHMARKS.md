@@ -16,7 +16,7 @@ Five scenarios, each a fixed sequence of 101 frames (a first frame, then
 frame's text, so every implementation draws exactly the same frames.
 
 | scenario | each frame |
-|---|---|
+| --- | --- |
 | counter | `Count: N` and a help line; N goes up by one |
 | list | 20 items; a `>` marker and a bold cyan (SGR) row move down one row (wrapping after the last) |
 | log | 24 lines of a log; one new line at the bottom, the oldest drops off the top |
@@ -63,7 +63,7 @@ petitcarnets and for the others (the bench's backend is not a terminal,
 so the profile is 24-bit colour and nothing is converted).
 
 | scenario | petitcarnets | Bubble Tea v2 (tty) | Bubble Tea v2 (no input) | charmed-bubbletea | bubbletea-rs |
-|---|---:|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: | ---: |
 | counter | 4.2 (81) | 2.3 (102) | 4.3 (62) | 57.9 (67) | 53.9 (53) |
 | list | 31.7 (301) | 32.4 (285) | 31.4 (227) | 241.0 (250) | 236.0 (236) |
 | log | 659.3 (1281) | 1230.4 (1303) | 1207.4 (1241) | 1258.0 (1267) | 1253.0 (1253) |
@@ -73,7 +73,7 @@ so the profile is 24-bit colour and nothing is converted).
 ### Results: alternate screen
 
 | scenario | petitcarnets | Bubble Tea v2 (tty) | Bubble Tea v2 (no input) | charmed-bubbletea | bubbletea-rs |
-|---|---:|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: | ---: |
 | counter | 4.2 (92) | 2.2 (118) | 4.2 (73) | 18.9 (94) | 53.9 (53) |
 | list | 31.4 (312) | 31.4 (301) | 30.4 (238) | 50.1 (424) | 236.0 (236) |
 | log | 54.0 (1292) | 52.0 (1319) | 52.0 (1252) | 1455.0 (1477) | 1253.0 (1253) |
@@ -224,7 +224,7 @@ example (release build, alternate screen), presses `+` 300 times and
 waits for each frame to finish (20 ms of quiet) before the next press.
 The frame after a key is drawn at once, not on the next frame tick.
 
-```
+```sh
 cargo build --release --example counter
 python3 scripts/latency.py 300
 ```

@@ -51,7 +51,7 @@
 //! Guides, in the repository's `docs` directory: Bubble Tea's names in
 //! Rust (`go-to-rust.md`), moving from the bubbletea-rs crate
 //! (`migrating-from-bubbletea-rs.md`), how the crate works
-//! (`architecture.md`), the Bubble Tea issues it addresses (`issues.md`),
+//! (`ARCHITECTURE.md`), the Bubble Tea issues it addresses (`issues.md`),
 //! and Bubble Tea's examples ported (`examples.md`).
 //!
 //! *Petits carnets*: little notebooks. Linux and macOS for now; the

@@ -121,7 +121,7 @@ fn expect(o: &Options) -> std::process::ExitCode {
             if !problems.is_empty() {
                 eprintln!(
                     "petitcarnets writes different bytes per frame; if that is meant, \
-                     run with --bless {} and update docs/benchmarks.md",
+                     run with --bless {} and update docs/BENCHMARKS.md",
                     path.display()
                 );
                 return std::process::ExitCode::FAILURE;
