@@ -6,7 +6,7 @@ as source (Debian's `librust-*-dev`, Fedora's `rust-*-devel`).
 
 | Question | Answer |
 | :--- | :--- |
-| Licence | `MIT OR Apache-2.0`; both texts ship in the crate (`LICENSE-MIT`, `LICENSE-APACHE`) |
+| Licence | `MIT OR Apache-2.0`; both texts ship in the crate (`LICENSE-MIT`, `LICENSE-APACHE`). Seven generated tables also carry their sources' notices (MIT, BSD-3-Clause, Unicode-3.0), shipped as `THIRD-PARTY-NOTICES.md` |
 | Minimum Rust | 1.85 (edition 2024); raising it is a declared breaking change ([POLICIES.md](POLICIES.md)) |
 | Dependencies | none, build or runtime; dev-dependencies none either |
 | Features | `bubbles` (default): the components, no dependencies; `--no-default-features` builds the runtime alone |

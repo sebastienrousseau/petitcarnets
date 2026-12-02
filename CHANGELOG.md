@@ -42,6 +42,11 @@ exactly 0.0.1 above the previous one.
 - A dev container (`.devcontainer/`): the official Rust image pinned by
   digest, with the tools `make check` runs pinned by version and, where
   downloaded, by SHA-256. Dependabot keeps the image current.
+- `THIRD-PARTY-NOTICES.md`, shipped in the crate: seven source files are
+  tables generated from uniseg, uax29, displaywidth, go-runewidth,
+  charmbracelet's `x/ansi`, Go's `unicode` package and Unicode's data, and
+  their MIT, BSD-3-Clause and Unicode licence notices now travel with them.
+  `REUSE.toml` records each table's sources and licences.
 
 ### Changed
 

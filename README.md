@@ -493,4 +493,9 @@ Dual-licensed under either:
 
 at your option.
 
+Seven source files are tables generated from other projects' data (uniseg,
+uax29, displaywidth, go-runewidth, charmbracelet's `x/ansi`, Go's
+`unicode` package and Unicode's own data); their notices are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 Copyright &copy; 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>.

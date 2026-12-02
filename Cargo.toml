@@ -23,6 +23,7 @@ include = [
     "CHANGELOG.md",
     "LICENSE-MIT",
     "LICENSE-APACHE",
+    "THIRD-PARTY-NOTICES.md",
 ]
 
 # The components (Bubbles), on by default; they add no dependencies.
