@@ -46,6 +46,7 @@ MANUAL = [
     ("adr/0002-process-wide-width-method.md", "Design"),
     ("adr/0003-bubble-tea-v2-names.md", "Design"),
     ("adr/0004-coverage-guided-fuzzing.md", "Design"),
+    ("adr/0005-lighthouse-ci-for-the-site.md", "Design"),
     ("BENCHMARKS.md", "Evidence"),
     ("COMPARISON.md", "Evidence"),
     ("issues.md", "Evidence"),

@@ -26,6 +26,9 @@ exactly 0.0.1 above the previous one.
   scheme, and an `llms.txt` in the llmstxt.org shape. `make gallery`
   re-records the pictures, and `make site` now also fails when an asset
   does not match its SRI hash.
+- `make lighthouse` and a Lighthouse step in the Pages workflow: every
+  page of the site must score 100 for performance, accessibility, best
+  practices and SEO, mobile and desktop (ADR 0005).
 
 ### Fixed
 

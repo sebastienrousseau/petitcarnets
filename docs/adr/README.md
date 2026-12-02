@@ -10,3 +10,4 @@ supersedes it in a new record.
 | [0002](0002-process-wide-width-method.md) | One width method per process | Accepted, 2026-11-29 |
 | [0003](0003-bubble-tea-v2-names.md) | Bubble Tea v2's names, one crate | Accepted, 2026-11-27 |
 | [0004](0004-coverage-guided-fuzzing.md) | Coverage-guided fuzzing in a crate beside it | Accepted, 2026-12-02 |
+| [0005](0005-lighthouse-ci-for-the-site.md) | Lighthouse CI holds the site at 100 | Accepted, 2026-12-02 |

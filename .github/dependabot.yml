@@ -30,3 +30,11 @@ updates:
     directory: /.clusterfuzzlite
     schedule:
       interval: weekly
+  # Lighthouse CI's lockfile, a CI-only tool for the site (ADR 0005).
+  - package-ecosystem: npm
+    directory: /.github/ci-tools/lighthouse
+    schedule:
+      interval: weekly
+    groups:
+      lighthouse:
+        patterns: ["*"]
