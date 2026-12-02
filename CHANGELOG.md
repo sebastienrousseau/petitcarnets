@@ -5,6 +5,47 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.10] - Unreleased
 
+### Added
+
+- The repository standard's files: `SECURITY.md` (private reporting,
+  response within 7 days, assessment within 30), `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `SUPPORT.md`, `AGENTS.md`,
+  `DEVELOPMENT.md`, `CITATION.cff`, `KEYS.asc` (the SSH signing keys),
+  issue and pull request templates, `CODEOWNERS` and `.editorconfig`.
+- `make check`: one command for every check CI runs on stable, with a
+  target per CI job (`make help`).
+- Decision records in `docs/adr/` (no dependencies, the process-wide
+  width method, Bubble Tea's names), `docs/POLICIES.md` (versions,
+  breaking changes, the one-release deprecation window, output
+  stability, minimum Rust), `docs/COMPARISON.md` and
+  `docs/packaging.md` for distribution maintainers.
+- CI: a `Docs lint` job (codespell, REUSE, markdownlint, actionlint, the
+  README's shape, the SBOM), a `Links` job (lychee) and the OpenSSF
+  Scorecard workflow. Every file's licence is machine-readable
+  (`REUSE.toml`, `LICENSES/`).
+- Releases carry a CycloneDX SBOM (`petitcarnets-<version>.cdx.json`,
+  written by `scripts/sbom.py`, no tool added), attested with the
+  `.crate`, and a `SHA256SUMS`.
+- The README's Rust blocks compile as doc tests.
+
+### Changed
+
+- The README follows the portfolio's README template: badges, a demo
+  rendered from `.github/demo.tape` (`make demo`), Install,
+  Requirements, Quick Start, comparison, benchmarks, When not to use,
+  Security, Stability guarantees. Nothing was dropped; the Go mapping
+  tables moved under Features.
+- `docs/architecture.md` and `docs/benchmarks.md` are now
+  `docs/ARCHITECTURE.md` and `docs/BENCHMARKS.md`.
+- Every GitHub Action is pinned by commit SHA.
+- The weekly mutation run is split into eight shards: the 2,473 mutants
+  did not finish inside one job's six hours.
+
+### Fixed
+
+- The crate documentation said FreeBSD was not yet tested; it has been
+  since 0.0.8.
+
 ## [0.0.9] - 2026-11-29
 
 ### Added
