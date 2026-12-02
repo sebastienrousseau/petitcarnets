@@ -1,6 +1,6 @@
 [package]
 name = "petitcarnets"
-version = "0.0.9"
+version = "0.0.10"
 edition = "2024"
 rust-version = "1.85"
 description = "Terminal user interfaces in the Elm architecture (model, update, view), with no dependencies."
@@ -19,10 +19,11 @@ include = [
     "tests/fixtures/input.tsv",
     "tests/fixtures/width.tsv",
     "tests/fixtures/bubbles.tsv",
-    "README.md",
+    "/README.md",
     "CHANGELOG.md",
     "LICENSE-MIT",
     "LICENSE-APACHE",
+    "THIRD-PARTY-NOTICES.md",
 ]
 
 # The components (Bubbles), on by default; they add no dependencies.
@@ -113,6 +114,10 @@ required-features = ["bubbles"]
 
 [[example]]
 name = "set-terminal-color"
+required-features = ["bubbles"]
+
+[[example]]
+name = "notes"
 required-features = ["bubbles"]
 
 [[test]]

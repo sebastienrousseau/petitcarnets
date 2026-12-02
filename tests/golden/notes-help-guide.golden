@@ -1,0 +1,24 @@
+size 60x20, alternate screen
+cursor 51,18 hidden, style 0
+modes 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------
+Note  line 1 of 1
+┃   1 Write a note...
+┃
+┃
+┃
+┃
+
+Guide  0%
+Keeping a notebook
+
+A notebook is a small thing to carry and a large thing to ke
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+Not exported yet.
+
+↑/k up            f/pgdn page down      tab    switch
+↓/j down          b/pgup page up        ctrl+s export
+←/h move left     d      ½ page down    ?      more
+→/l move right    u      ½ page up      esc    quit

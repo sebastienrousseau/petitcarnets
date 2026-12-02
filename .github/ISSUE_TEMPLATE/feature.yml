@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+name: Missing Bubble Tea or Bubbles feature
+description: A Bubble Tea v2 or Bubbles v2 name, option or behaviour petitcarnets lacks.
+labels: [enhancement]
+body:
+  - type: input
+    id: go
+    attributes:
+      label: The Go name
+      description: For example `tea.WithFilter` or `viewport.SetHighlights`.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What you need it for
+    validations:
+      required: true

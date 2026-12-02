@@ -218,34 +218,6 @@ impl<M: Model> Program<M> {
         self
     }
 
-    /// Delivers Ctrl-Z to the model instead of suspending: the same as
-    /// [`with_suspend(false)`](Program::with_suspend), kept for one
-    /// release.
-    ///
-    /// ```
-    /// use petitcarnets as tea;
-    ///
-    /// struct Idle;
-    ///
-    /// impl tea::Model for Idle {
-    ///     type Msg = ();
-    ///     fn update(&mut self, _: tea::Msg<()>) -> tea::Cmd<()> {
-    ///         tea::Cmd::none()
-    ///     }
-    ///     fn view(&self) -> tea::View {
-    ///         "idle".into()
-    ///     }
-    /// }
-    ///
-    /// let program = tea::Program::new(Idle).without_suspend();
-    /// assert_eq!(format!("{program:?}"), "Program { .. }");
-    /// ```
-    #[must_use]
-    #[deprecated(since = "0.0.9", note = "use with_suspend(false)")]
-    pub const fn without_suspend(self) -> Self {
-        self.with_suspend(false)
-    }
-
     /// Prints frames as plain lines (`on`), for screen readers and
     /// braille displays, or never (`!on`): huh's `WithAccessible`, for
     /// Bubble Tea's issue #780. Without this call, a program in a real

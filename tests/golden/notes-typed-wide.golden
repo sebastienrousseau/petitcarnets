@@ -1,0 +1,24 @@
+size 60x20, alternate screen
+cursor 7,2 shown, style 1
+modes 25 1002 1006 1049 2004
+keyboard flags 1, modifyOtherKeys 2
+------------------------------------------------------------
+Note  line 2 of 3
+┃   1 Market: leeks, café crème
+┃   2 !日本語のノート、とても長い行は折り返します。まだ続き
+┃     ます。
+┃   3 end
+┃
+
+Guide  0%
+Keeping a notebook
+
+A notebook is a small thing to carry and a large thing to ke
+
+Before you start
+
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%
+Not exported yet.
+
+enter insert newline • alt+right word forward • tab switch

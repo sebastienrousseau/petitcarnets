@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+[codespell]
+skip = ./.git,./target,./scripts/bench/target,./tests/fixtures,./tests/golden,*.in,*.tsv,*.lock,go.sum,*.gif
+# PENDIN is a termios flag; ratatui a crate; "hel", "te" and "cafs" are partial words typed
+# in tests; "Fave" is a list item copied from Bubbles' example.
+ignore-words-list = pendin,hel,te,cafs,fave,ratatui

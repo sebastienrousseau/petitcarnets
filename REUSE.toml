@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+version = 1
+
+# The crate's licence (Cargo.toml `license`) for every file that does not
+# carry its own SPDX header: Rust sources, examples, golden files, the
+# fixture generators and their generated tables.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Sebastien Rousseau"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+# Unicode's own test files, vendored unchanged (tests/fixtures/unicode/README.md).
+[[annotations]]
+path = "tests/fixtures/unicode/*.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "Unicode, Inc."
+SPDX-License-Identifier = "Unicode-3.0"
+
+# Tables generated from other projects' data (THIRD-PARTY-NOTICES.md),
+# recorded with each source's licence and copyright (decision D21).
+[[annotations]]
+path = "src/unicode/grapheme_table.in"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Sebastien Rousseau", "2019 Oliver Kuederle", "Unicode, Inc."]
+SPDX-License-Identifier = "(Apache-2.0 OR MIT) AND MIT AND Unicode-3.0"
+
+[[annotations]]
+path = "src/unicode/segment_table.in"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Sebastien Rousseau", "2020 Matt Sherman", "Unicode, Inc."]
+SPDX-License-Identifier = "(Apache-2.0 OR MIT) AND MIT AND Unicode-3.0"
+
+[[annotations]]
+path = "src/unicode/displaywidth_table.in"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Sebastien Rousseau", "2025 Matt Sherman", "Unicode, Inc."]
+SPDX-License-Identifier = "(Apache-2.0 OR MIT) AND MIT AND Unicode-3.0"
+
+[[annotations]]
+path = "src/unicode/wcwidth_table.in"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Sebastien Rousseau", "2016 Yasuhiro Matsumoto", "2009 The Go Authors", "Unicode, Inc."]
+SPDX-License-Identifier = "(Apache-2.0 OR MIT) AND MIT AND BSD-3-Clause AND Unicode-3.0"
+
+[[annotations]]
+path = ["src/unicode/parser_table.in", "src/color/ansi16.in", "src/color/palette.in"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Sebastien Rousseau", "2023 Charmbracelet, Inc."]
+SPDX-License-Identifier = "(Apache-2.0 OR MIT) AND MIT"

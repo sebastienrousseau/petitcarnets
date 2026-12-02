@@ -51,11 +51,11 @@
 //! Guides, in the repository's `docs` directory: Bubble Tea's names in
 //! Rust (`go-to-rust.md`), moving from the bubbletea-rs crate
 //! (`migrating-from-bubbletea-rs.md`), how the crate works
-//! (`architecture.md`), the Bubble Tea issues it addresses (`issues.md`),
+//! (`ARCHITECTURE.md`), the Bubble Tea issues it addresses (`issues.md`),
 //! and Bubble Tea's examples ported (`examples.md`).
 //!
-//! *Petits carnets*: little notebooks. Linux and macOS for now; the
-//! FreeBSD support in the code is not yet tested.
+//! *Petits carnets*: little notebooks. Linux, macOS and FreeBSD, each
+//! tested in CI; Windows is not supported yet.
 
 #![deny(missing_docs)]
 
@@ -230,3 +230,9 @@ pub trait Model {
     /// ```
     fn view(&self) -> View;
 }
+
+// The README's Rust blocks are compiled as doc tests, so its Quick Start
+// cannot drift from the API.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

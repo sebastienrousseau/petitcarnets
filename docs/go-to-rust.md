@@ -335,7 +335,7 @@ instead.
 | `WithoutRenderer()` | not ported; `.with_accessible(true)` prints frames as plain lines |
 | `WithoutSignalHandler()` | not ported: `SIGINT`, `SIGTERM`, `SIGTSTP`, `SIGCONT` and `SIGWINCH` are always handled |
 | `WithoutSignals()` | not ported, as `WithoutSignalHandler` |
-| (none) | `.with_suspend(false)`: Ctrl-Z arrives as a key instead of suspending (`.with_suspend(true)`, the default, suspends); `.without_suspend()` before 0.0.9, kept, deprecated, for one release |
+| (none) | `.with_suspend(false)`: Ctrl-Z arrives as a key instead of suspending (`.with_suspend(true)`, the default, suspends); `.without_suspend()` before 0.0.9, removed in 0.0.10 |
 | (none) | `.with_accessible(on)`: plain-line output for screen readers |
 
 ### Commands
@@ -567,22 +567,22 @@ Go package.
 
 `tea::style` holds the small part of Lip Gloss v2 that the components
 use: a `Copy` value built with chained methods, as in Go. The names
-follow Lip Gloss's, in snake case; since 0.0.9 the abbreviations this
-crate used before (`fg`, `bg`, `dim`, `border_fg`) are deprecated and
-will go in the next release.
+follow Lip Gloss's, in snake case. The abbreviations this crate used
+before 0.0.9 (`fg`, `bg`, `dim`, `border_fg`) were deprecated in 0.0.9
+and removed in 0.0.10.
 
 | Lip Gloss (Go) | petitcarnets |
 | --- | --- |
 | `lipgloss.NewStyle()` | `tea::style::Style::new()` (also `Style::default()`) |
 | `s.Render(strs...)` | `s.render(text)`, one string; `s.paint(text)` styles one line without the box |
-| `Foreground(c)`, `Background(c)` | `.foreground(c)`, `.background(c)`, with `tea::style::Color`; `fg` and `bg` before 0.0.9 |
-| `Bold(on)`, `Faint(on)`, `Italic(on)`, `Underline(on)`, `Reverse(on)` | `.bold(on)`, `.faint(on)`, `.italic(on)`, `.underline(on)`, `.reverse(on)`; `dim` before 0.0.9 |
+| `Foreground(c)`, `Background(c)` | `.foreground(c)`, `.background(c)`, with `tea::style::Color`; `fg` and `bg` until 0.0.9 |
+| `Bold(on)`, `Faint(on)`, `Italic(on)`, `Underline(on)`, `Reverse(on)` | `.bold(on)`, `.faint(on)`, `.italic(on)`, `.underline(on)`, `.reverse(on)`; `dim` until 0.0.9 |
 | `Inherit(other)` | `.inherit(other)` (colours and emphasis, not the box) |
 | `Padding(v, h)`, `Padding(t, r, b, l)`, `PaddingLeft(n)` | `.padding(v, h)`, `.padding_sides(t, r, b, l)`, `.padding_left(n)` |
 | `Margin(v, h)`, `Margin(t, r, b, l)`, `MarginTop(n)` | `.margin(v, h)`, `.margin_sides(t, r, b, l)`, `.margin_top(n)` |
 | `Border(b)`, `Border(b, top, right, bottom, left)` | `.border(b)`, `.border(b).border_sides([top, right, bottom, left])` |
 | `NormalBorder()`, `RoundedBorder()`, `ThickBorder()`, `DoubleBorder()`, `HiddenBorder()` | `Border::NORMAL`, `ROUNDED`, `THICK`, `DOUBLE`, `HIDDEN` |
-| `BorderForeground(c)` | `.border_foreground(c)`; `border_fg` before 0.0.9 |
+| `BorderForeground(c)` | `.border_foreground(c)`; `border_fg` until 0.0.9 |
 | `Width(n)`, `Height(n)` | `.width(n)`, `.height(n)` |
 | `GetMarginTop()`, `GetPaddingLeft()`, `GetPaddingRight()` | `.get_margin_top()`, `.get_padding_left()`, `.get_padding_right()` |
 | `GetHorizontalFrameSize()`, `GetVerticalFrameSize()` | `.horizontal_frame()`, `.vertical_frame()`; `.frame_offset()` has no Go counterpart |

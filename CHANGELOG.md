@@ -3,6 +3,88 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
+## [0.0.10] - 2026-12-02
+
+### Added
+
+- Unicode's own conformance files run as tests: every line of
+  `GraphemeBreakTest` 17.0.0 (766 cases, the segmenter that measures
+  text) and 15.0.0 (602, the one that splits input), every
+  fully-qualified emoji of `emoji-test.txt` 17.0.0 (3,944, one cluster,
+  as wide as Go's `x/ansi` measures it), and every assigned Wide or
+  Fullwidth code point of `EastAsianWidth.txt` 17.0.0 (two cells; the
+  nonspacing marks it also lists take none, in Go and here). All passed
+  with no change to the tables.
+- The `notes` example: a text area to write a note in, a viewport over
+  a long guide that scrolls with Bubbles' keys, and a progress bar
+  following an export task, composed with `Cmd::map` and `Msg::route`;
+  its golden tests check both key maps against Bubbles v2.2.2.
+- The repository standard's files: `SECURITY.md` (private reporting,
+  response within 7 days, assessment within 30), `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `SUPPORT.md`, `AGENTS.md`,
+  `DEVELOPMENT.md`, `CITATION.cff`, `KEYS.asc` (the SSH signing keys),
+  issue and pull request templates, `CODEOWNERS` and `.editorconfig`.
+- `make check`: one command for every check CI runs on stable, with a
+  target per CI job (`make help`).
+- Decision records in `docs/adr/` (no dependencies, the process-wide
+  width method, Bubble Tea's names), `docs/POLICIES.md` (versions,
+  breaking changes, the one-release deprecation window, output
+  stability, minimum Rust), `docs/COMPARISON.md` and
+  `docs/packaging.md` for distribution maintainers.
+- CI: a `Docs lint` job (codespell, REUSE, markdownlint, actionlint, the
+  README's shape, the SBOM), a `Links` job (lychee) and the OpenSSF
+  Scorecard workflow. Every file's licence is machine-readable
+  (`REUSE.toml`, `LICENSES/`).
+- Releases carry a CycloneDX SBOM (`petitcarnets-<version>.cdx.json`,
+  written by `scripts/sbom.py`, no tool added), attested with the
+  `.crate`, and a `SHA256SUMS`.
+- The README's Rust blocks compile as doc tests.
+- A dev container (`.devcontainer/`): the official Rust image pinned by
+  digest, with the tools `make check` runs pinned by version and, where
+  downloaded, by SHA-256. Dependabot keeps the image current.
+- `THIRD-PARTY-NOTICES.md`, shipped in the crate: seven source files are
+  tables generated from uniseg, uax29, displaywidth, go-runewidth,
+  charmbracelet's `x/ansi`, Go's `unicode` package and Unicode's data, and
+  their MIT, BSD-3-Clause and Unicode licence notices now travel with them.
+  `REUSE.toml` records each table's sources and licences.
+
+### Changed
+
+- Breaking: the names deprecated in 0.0.9 are removed, as 0.0.9 said
+  they would be. To migrate, rename `Style::fg`, `Style::bg`,
+  `Style::dim` and `Style::border_fg` to `foreground`, `background`,
+  `faint` and `border_foreground`, and `Program::without_suspend()` to
+  `with_suspend(false)`; the bytes written are the same.
+- The README follows the portfolio's README template: badges, a demo
+  rendered from `.github/demo.tape` (`make demo`), Install,
+  Requirements, Quick Start, comparison, benchmarks, When not to use,
+  Security, Stability guarantees. Nothing was dropped; the Go mapping
+  tables moved under Features.
+- `docs/architecture.md` and `docs/benchmarks.md` are now
+  `docs/ARCHITECTURE.md` and `docs/BENCHMARKS.md`.
+- Every GitHub Action is pinned by commit SHA.
+- The weekly mutation run is split into eight shards: the 2,473 mutants
+  did not finish inside one job's six hours.
+- The mutation run now fails below a score of 85%
+  (`scripts/mutation-score.py`): caught over caught, missed and timed
+  out, with unviable mutants left out and a timeout never counted as
+  killed. The first full run scored 85.7% (1,830 caught, 200 missed,
+  106 timed out).
+- Miri no longer runs Unicode's conformance files: tens of thousands of
+  cases through table lookups the unit tests cover took the job past its
+  40 minutes.
+
+### Fixed
+
+- `style::cut` no longer drops a text's own closing `\x1b[0m` when
+  nothing is cut off the right, so a heading's bold and colour stop at
+  the end of its line in a viewport scrolled sideways (Go's `ansi.Cut`
+  keeps it too).
+- `tests/fixtures/unicode/README.md` is no longer in the published
+  crate: Cargo's `README.md` include matched it as well as the root's.
+- The crate documentation said FreeBSD was not yet tested; it has been
+  since 0.0.8.
+
 ## [0.0.9] - 2026-11-29
 
 ### Added
