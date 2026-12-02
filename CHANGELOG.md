@@ -56,6 +56,8 @@ exactly 0.0.1 above the previous one.
 
 ### Fixed
 
+- `tests/fixtures/unicode/README.md` is no longer in the published
+  crate: Cargo's `README.md` include matched it as well as the root's.
 - The crate documentation said FreeBSD was not yet tested; it has been
   since 0.0.8.
 

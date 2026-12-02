@@ -19,7 +19,7 @@ include = [
     "tests/fixtures/input.tsv",
     "tests/fixtures/width.tsv",
     "tests/fixtures/bubbles.tsv",
-    "README.md",
+    "/README.md",
     "CHANGELOG.md",
     "LICENSE-MIT",
     "LICENSE-APACHE",
