@@ -6,7 +6,9 @@
 # `make site`), served as GitHub Pages serves it (gzip, ten-minute cache),
 # once with the mobile preset and once with the desktop one. It fails
 # unless every page scores 100 for performance, accessibility, best
-# practices and SEO (ADR 0005). Needs Node and Chrome; @lhci/cli is
+# practices and SEO (ADR 0005). Each page runs three times and the median
+# run is judged, as Lighthouse advises: one run also measures the
+# machine (CI's first page paid for a cold start and scored 87). Needs Node and Chrome; @lhci/cli is
 # installed hash-pinned from .github/ci-tools/lighthouse/package-lock.json
 # into target/ci-tools/lighthouse.
 set -euo pipefail
@@ -38,15 +40,15 @@ for preset in mobile desktop; do
       "startServerCommand": "node $pinned/serve.js target/site/public $port",
       "startServerReadyPattern": "lighthouse-fixture listening",
       "url": [$urls],
-      "numberOfRuns": ${LH_RUNS:-1},
+      "numberOfRuns": ${LH_RUNS:-3},
       "settings": $settings
     },
     "assert": {
       "assertions": {
-        "categories:performance": ["error", {"minScore": 1}],
-        "categories:accessibility": ["error", {"minScore": 1}],
-        "categories:best-practices": ["error", {"minScore": 1}],
-        "categories:seo": ["error", {"minScore": 1}]
+        "categories:performance": ["error", {"minScore": 1, "aggregationMethod": "median-run"}],
+        "categories:accessibility": ["error", {"minScore": 1, "aggregationMethod": "median-run"}],
+        "categories:best-practices": ["error", {"minScore": 1, "aggregationMethod": "median-run"}],
+        "categories:seo": ["error", {"minScore": 1, "aggregationMethod": "median-run"}]
       }
     },
     "upload": {"target": "filesystem", "outputDir": "target/lighthouse/$preset"}

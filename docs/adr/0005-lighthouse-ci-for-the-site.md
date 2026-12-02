@@ -17,9 +17,13 @@ practices or SEO.
 `scripts/lighthouse.sh` (`make lighthouse`) runs Lighthouse CI on every
 page of the built site, served as GitHub Pages serves it (gzip, a
 ten-minute cache, `.github/ci-tools/lighthouse/serve.js`), with the
-mobile preset and then the desktop one, and fails unless every page
-scores 100 for performance, accessibility, best practices and SEO. The
-Pages workflow runs it on every pull request, after `make site`.
+mobile preset and then the desktop one, three runs a page, and fails
+unless the median run of every page scores 100 for performance,
+accessibility, best practices and SEO. One run measures the machine as
+well as the page: on CI's first run the first page loaded paid for a
+cold start and scored 87 for performance, where it scores 100 on every
+run locally. The Pages workflow runs it on every pull request, after
+`make site`, and keeps the reports when it fails.
 
 `@lhci/cli` 0.14.0, the maintainer's approved choice (2026-12-02), as in
 sebastienrousseau.github.io, is installed with `npm ci` from
