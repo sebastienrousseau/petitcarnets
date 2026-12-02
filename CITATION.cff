@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+cff-version: 1.2.0
+title: petitcarnets
+message: >-
+  If you use this software in research or development, please cite it using
+  these metadata.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+repository-code: https://github.com/sebastienrousseau/petitcarnets
+url: https://crates.io/crates/petitcarnets
+abstract: >-
+  Terminal user interfaces in the Elm architecture (model, update, view),
+  for Rust, with no dependencies, following Bubble Tea v2.
+keywords:
+  - tui
+  - terminal
+  - elm-architecture
+  - bubbletea
+  - rust
+license: Apache-2.0 OR MIT
