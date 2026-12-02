@@ -1,36 +1,120 @@
 <!DOCTYPE html>
-<html lang="{{language}}">
+<html lang="{{language}}" class="no-js">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{{title}}</title>
+    <!-- Cipher's policy: nothing loads from another origin, no inline
+         script or style (ssg moves both to files covered by SRI). -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://raw.githubusercontent.com; font-src 'self'; connect-src 'self'; form-action 'none'"
+      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'"
     />
     <meta name="description" content="{{description}}" />
+    <meta name="author" content="Sebastien Rousseau" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0e0f1a" />
     <link rel="canonical" href="{{permalink}}" />
+    <meta property="og:site_name" content="petitcarnets" />
+    <meta property="og:type" content="{{og_type}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:url" content="{{permalink}}" />
+    <meta property="og:image" content="https://petitcarnets.com/assets/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="petitcarnets: a release console built with it, running in a terminal" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{title}}" />
+    <meta name="twitter:description" content="{{description}}" />
+    <meta name="twitter:image" content="https://petitcarnets.com/assets/og.png" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/skeletonic.min.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <!-- Blocking on purpose, as in Cipher: it drops no-js and applies a
+         saved colour scheme before the first paint. -->
+    <script src="/theme-init.js"></script>
+    {{#block "head"}}{{/block}}
   </head>
   <body>
-    <a class="skip" href="#main">Skip to the content</a>
-    <header class="site-header">
-      <nav class="nav" aria-label="Site">
-        <a class="brand" href="/">petitcarnets</a>
-        <ul>
-          <li><a href="/manual/">Manual</a></li>
-          <li><a href="https://docs.rs/petitcarnets">API</a></li>
-          <li><a href="https://crates.io/crates/petitcarnets">crates.io</a></li>
-          <li><a href="https://github.com/sebastienrousseau/petitcarnets">GitHub</a></li>
-        </ul>
-      </nav>
+    <a class="skip-link" href="#main">Skip to the content</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="topbar-brand" href="/" rel="home" aria-label="petitcarnets, home">
+          <svg class="brand-logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect x="3" y="5" width="26" height="22" rx="5" class="logo-frame"/><path d="M9 13l4 3-4 3" class="logo-prompt"/><path d="M16 19h7" class="logo-cursor"/></svg>
+          <span class="brand-word">petitcarnets</span>
+        </a>
+        <button class="topbar-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu">
+          <span class="visually-hidden">Menu</span>
+          <span class="topbar-toggle-icon" aria-hidden="true"></span>
+        </button>
+        <div class="topbar-panel" id="navMenu">
+          <nav class="topbar-nav" aria-label="Site">
+            <ul class="topbar-links">
+              <li><a class="topbar-link" href="/#features">Features</a></li>
+              <li><a class="topbar-link" href="/#components">Components</a></li>
+              <li><a class="topbar-link" href="/#benchmarks">Benchmarks</a></li>
+              <li><a class="topbar-link" href="/manual/">Manual</a></li>
+              <li><a class="topbar-link" href="https://docs.rs/petitcarnets">API</a></li>
+            </ul>
+          </nav>
+          <div class="topbar-actions">
+            <!-- ssg's search button docks here (main.js), as in Cipher. -->
+            <span data-ssg-search></span>
+            <button class="theme-toggle" id="mode-toggle" type="button" data-label-light="Light" data-label-dark="Dark">
+              <span class="visually-hidden">Colour scheme:</span>
+              <span class="visually-hidden" id="mode-state" data-label-system="System">System</span>
+              <span class="theme-icon" aria-hidden="true"></span>
+            </button>
+            <a class="topbar-cta" href="https://github.com/sebastienrousseau/petitcarnets">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </header>
-    <main id="main">
-      {{#block "main"}}{{/block}}
-    </main>
+    <main id="main">{{#block "main"}}{{/block}}</main>
     <footer class="site-footer">
-      <p>© 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>. petitcarnets is MIT OR Apache-2.0.</p>
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <p class="footer-name">petitcarnets</p>
+          <p>Bubble Tea v2 for Rust: terminal user interfaces in the Elm architecture, with no dependencies.</p>
+        </div>
+        <nav class="footer-col" aria-label="Learn">
+          <p class="footer-col-title">Learn</p>
+          <ul>
+            <li><a href="/manual/">The manual</a></li>
+            <li><a href="/manual/go-to-rust/">From Go to Rust</a></li>
+            <li><a href="/manual/examples/">Examples</a></li>
+            <li><a href="https://docs.rs/petitcarnets">API reference</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Project">
+          <p class="footer-col-title">Project</p>
+          <ul>
+            <li><a href="https://github.com/sebastienrousseau/petitcarnets">Source on GitHub</a></li>
+            <li><a href="https://crates.io/crates/petitcarnets">crates.io</a></li>
+            <li><a href="https://github.com/sebastienrousseau/petitcarnets/releases">Releases</a></li>
+            <li><a href="https://github.com/sebastienrousseau/petitcarnets/blob/main/SECURITY.md">Security policy</a></li>
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="Evidence">
+          <p class="footer-col-title">Evidence</p>
+          <ul>
+            <li><a href="/manual/benchmarks/">Benchmarks</a></li>
+            <li><a href="/manual/comparison/">Comparison</a></li>
+            <li><a href="https://www.bestpractices.dev/projects/17407">OpenSSF Best Practices</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="container footer-bottom">
+        <p>© 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>. petitcarnets is MIT OR Apache-2.0.</p>
+        <p>Built with <a class="made-with-ssg" href="https://static-site-generator.com/">ssg</a> on the Cipher theme and <a href="https://skeletonic.io/">Skeletonic CSS</a>.</p>
+      </div>
     </footer>
+    <script src="/main.js" defer></script>
   </body>
 </html>

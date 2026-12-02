@@ -15,6 +15,18 @@ exactly 0.0.1 above the previous one.
   `make demo` from `.github/demo.tape` as a GIF for the README and as
   WebM and MP4 for petitcarnets.com.
 
+- petitcarnets.com rebuilt on the Cipher theme's foundation (Skeletonic
+  CSS, same-origin assets, one Content Security Policy): the showcase
+  recording as the hero, the Go and Rust counters side by side, a
+  gallery of six examples recorded from a terminal, the bytes-per-frame
+  benchmark as a chart and a table, the comparison with the other crates
+  (where petitcarnets loses included), and questions and answers. It
+  has structured data (`SoftwareSourceCode`, `FAQPage`, `TechArticle`
+  and breadcrumbs on the manual), a social card, a light and a dark
+  scheme, and an `llms.txt` in the llmstxt.org shape. `make gallery`
+  re-records the pictures, and `make site` now also fails when an asset
+  does not match its SRI hash.
+
 ### Fixed
 
 - `style::wrap`, and so `Style::render` with a width: escape codes after

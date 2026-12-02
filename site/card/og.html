@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- petitcarnets.com's social card (1200x630): scripts/gallery.sh
+     screenshots this page with headless Chrome into site/assets/og.png.
+     Not part of the site; it reads demo-poster.webp from site/assets. -->
+<html lang="en"><head><meta charset="utf-8"><title>petitcarnets card</title>
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #0d0e18; color: #eef0fa; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         display: grid; grid-template-columns: 500px 1fr; align-items: center; gap: 40px; padding: 0 56px; box-sizing: border-box;
+         background-image: radial-gradient(520px 360px at 20% 20%, rgba(192,173,255,.22), transparent 70%), radial-gradient(520px 360px at 85% 80%, rgba(255,180,84,.18), transparent 70%); }
+  .brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; letter-spacing: -.01em; }
+  .brand img { width: 46px; height: 46px; }
+  h1 { font-size: 58px; line-height: 1.05; letter-spacing: -.04em; margin: 28px 0 18px; font-weight: 850; }
+  h1 span { display: block; background: linear-gradient(92deg, #c0adff, #ffb454); -webkit-background-clip: text; color: transparent; }
+  p { font-size: 23px; color: #c3c7de; margin: 0; line-height: 1.4; }
+  code { font-family: "SF Mono", Menlo, monospace; color: #ffb454; font-size: 21px; }
+  .term { border-radius: 14px; overflow: hidden; border: 1px solid #313244; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); background: #1e1e2e; }
+  .bar { height: 30px; background: #181825; display: flex; gap: 8px; align-items: center; padding: 0 14px; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #45475a; display: block; }
+  .term img { display: block; width: 100%; }
+</style></head>
+<body>
+  <div>
+    <div class="brand"><img src="../assets/favicon.svg" alt="">petitcarnets</div>
+    <h1>Terminal apps, the Bubble Tea way. <span>Written in Rust.</span></h1>
+    <p>13 components · zero dependencies<br><code>cargo add petitcarnets</code></p>
+  </div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i></div><img src="../assets/demo-poster.webp" alt=""></div>
+</body></html>

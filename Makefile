@@ -11,7 +11,7 @@ NPX     ?= npx --yes
 MDLINT  := markdownlint-cli2@0.24.1
 
 .PHONY: help check fmt fmt-check clippy test doc fuzz complexity semver deps \
-        bytes docs-lint readme linkcheck sbom coverage miri tsan pty mutants demo site clean
+        bytes docs-lint readme linkcheck sbom coverage miri tsan pty mutants demo gallery site clean
 
 help: ## List the tasks
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -91,12 +91,16 @@ pty: ## The real-terminal suite (Linux: util-linux script; macOS and BSD: the sm
 mutants: ## Mutation testing of the core modules (.cargo/mutants.toml; hours)
 	$(CARGO) mutants --no-shuffle
 
-demo: ## Re-render .github/demo.gif from .github/demo.tape (needs vhs)
+demo: ## Re-render the demo (README GIF, site WebM and MP4) from .github/demo.tape (needs vhs)
 	vhs .github/demo.tape
+
+gallery: ## Re-render the site's component gallery, site/assets/gallery/*.webp (needs vhs, ffmpeg)
+	scripts/gallery.sh
 
 site: ## Build petitcarnets.com into target/site/public and check it (needs the latest ssg)
 	python3 scripts/site.py assemble
 	ssg build -f site/ssg.toml -q
+	python3 scripts/site.py publish
 	python3 scripts/site.py check
 
 clean: ## Remove build output

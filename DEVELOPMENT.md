@@ -17,8 +17,11 @@ make help
 
 Optional: `cargo-llvm-cov` (`make coverage`), `cargo-mutants`
 (`make mutants`), nightly Rust with `miri` and `rust-src` (`make miri`,
-`make tsan`), Go (to regenerate fixtures), VHS (`make demo`), and the
-latest `ssg` (`cargo install ssg --locked`) for `make site`, which builds
+`make tsan`), Go (to regenerate fixtures), VHS (`make demo`, which
+records the showcase example for the README and the site), ImageMagick,
+cwebp and Chrome as well for `make gallery` (the site's component
+pictures, its poster frame and its social card), and the latest `ssg`
+(`cargo install ssg --locked`) for `make site`, which builds
 petitcarnets.com into `target/site/public` and checks it.
 
 ## The gate
