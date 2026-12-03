@@ -101,6 +101,7 @@
       button.textContent = video.paused ? 'Play' : 'Pause';
       button.setAttribute('aria-label', (video.paused ? 'Play' : 'Pause') + ' the recording');
     };
+    video.addEventListener('playing', function () { video.classList.add('started'); });
     var play = function () {
       var p = video.play();
       if (p && typeof p.then === 'function') p.then(label, label); else label();

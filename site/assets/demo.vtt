@@ -1,0 +1,21 @@
+WEBVTT
+
+NOTE The showcase recording has no sound; these cues say what happens on screen, in the order of .github/demo.tape.
+
+00:00.000 --> 00:01.500
+[No sound] The command cargo run --example showcase is typed.
+
+00:01.500 --> 00:06.000
+Ship tab: the release pipeline runs seven gates, a spinner on the current one, the blended bar filling to 100%.
+
+00:06.000 --> 00:09.000
+Components tab: the list is filtered to "pro", leaving progress.
+
+00:09.000 --> 00:12.500
+Bench tab: the table of bytes per frame moves down its rows.
+
+00:12.500 --> 00:15.700
+Notes tab: "Bubble Tea v2, in Rust, with no dependencies" is typed, with a crab emoji.
+
+00:15.700 --> 00:20.200
+Back on Ship, r runs the pipeline again.

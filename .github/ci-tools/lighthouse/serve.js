@@ -45,11 +45,12 @@ const TYPES = {
   ".map": "application/json; charset=utf-8",
   ".webm": "video/webm",
   ".mp4": "video/mp4",
+  ".vtt": "text/vtt; charset=utf-8",
 };
 
 // Text types worth gzipping; binary media (webp/png/woff2) is already compressed.
 const COMPRESSIBLE = new Set([
-  ".html", ".css", ".js", ".mjs", ".json", ".webmanifest", ".xml", ".txt", ".svg", ".map",
+  ".html", ".css", ".js", ".mjs", ".json", ".webmanifest", ".xml", ".txt", ".svg", ".map", ".vtt",
 ]);
 
 function resolveFile(urlPath) {

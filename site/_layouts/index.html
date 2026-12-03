@@ -1,6 +1,6 @@
 {{#extends "base"}}
 {{#block "head"}}
-    <link rel="preload" as="image" href="/assets/demo-poster.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesrcset="/assets/demo-poster-600.webp 600w, /assets/demo-poster.webp 1200w" imagesizes="(min-width: 64em) 992px, calc(100vw - 2.5rem)" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -104,9 +104,11 @@
     <figure class="terminal">
       <div class="terminal-bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">cargo run --example showcase</span></div>
       <div class="terminal-screen">
-        <video data-demo muted loop playsinline preload="none" poster="/assets/demo-poster.webp" width="1200" height="640" aria-describedby="demo-caption">
+        <img src="/assets/demo-poster-600.webp" srcset="/assets/demo-poster-600.webp 600w, /assets/demo-poster.webp 1200w" sizes="(min-width: 64em) 992px, calc(100vw - 2.5rem)" width="1200" height="640" alt="The showcase example once its release pipeline has run: every gate ticked and the bar at 100 percent" fetchpriority="high" decoding="async" />
+        <video data-demo muted loop playsinline preload="none" width="1200" height="640" aria-describedby="demo-caption">
           <source src="/assets/demo.webm" type="video/webm" />
           <source src="/assets/demo.mp4" type="video/mp4" />
+          <track kind="captions" src="/assets/demo.vtt" srclang="en" label="English" />
         </video>
         <button class="play-toggle" type="button" data-demo-toggle>Play</button>
       </div>

@@ -5,10 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{{title}}</title>
     <!-- Cipher's policy: nothing loads from another origin, no inline
-         script or style (ssg moves both to files covered by SRI). -->
+         script or style (ssg moves both to files covered by SRI). The
+         site's own origin is named beside 'self': for a visitor they are
+         the same, but a checker that shows the page from its own origin
+         (WAVE) otherwise loads it with no styles at all. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'"
+      content="default-src 'self' https://petitcarnets.com; base-uri 'none'; object-src 'none'; script-src 'self' https://petitcarnets.com; style-src 'self' https://petitcarnets.com; img-src 'self' https://petitcarnets.com data:; media-src 'self' https://petitcarnets.com; font-src 'self' https://petitcarnets.com; connect-src 'self' https://petitcarnets.com; manifest-src 'self' https://petitcarnets.com; form-action 'none'"
     />
     <meta name="description" content="{{description}}" />
     <meta name="author" content="Sebastien Rousseau" />
@@ -30,7 +33,6 @@
     <meta name="twitter:image" content="https://petitcarnets.com/assets/og.png" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/skeletonic.min.css" />
     <link rel="stylesheet" href="/styles.css" />
     <!-- Blocking on purpose, as in Cipher: it drops no-js and applies a
          saved colour scheme before the first paint. -->
@@ -112,7 +114,7 @@
       </div>
       <div class="container footer-bottom">
         <p>© 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>. petitcarnets is MIT OR Apache-2.0.</p>
-        <p>Built with <a class="made-with-ssg" href="https://static-site-generator.com/">ssg</a> on the Cipher theme and <a href="https://skeletonic.io/">Skeletonic CSS</a>.</p>
+        <p>Built with <a class="made-with-ssg" href="https://static-site-generator.com/">ssg</a> on the Cipher theme.</p>
       </div>
     </footer>
     <script src="/main.js" defer></script>
