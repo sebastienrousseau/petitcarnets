@@ -15,8 +15,9 @@ exactly 0.0.1 above the previous one.
   `make demo` from `.github/demo.tape` as a GIF for the README and as
   WebM and MP4 for petitcarnets.com.
 
-- petitcarnets.com rebuilt on the Cipher theme's foundation (Skeletonic
-  CSS, same-origin assets, one Content Security Policy): the showcase
+- petitcarnets.com rebuilt on the Cipher theme's foundation (its layout,
+  menu and colour-scheme toggle, same-origin assets, one Content Security
+  Policy): the showcase
   recording as the hero, the Go and Rust counters side by side, a
   gallery of six examples recorded from a terminal, the bytes-per-frame
   benchmark as a chart and a table, the comparison with the other crates
@@ -32,6 +33,16 @@ exactly 0.0.1 above the previous one.
 
 ### Fixed
 
+- petitcarnets.com, after its first deploy: WAVE graded the site with no
+  styles (318 contrast errors, as the old site's 265), because it shows
+  a page from its own origin and the policy's `'self'` then excluded
+  petitcarnets.com; the policy names the site's origin beside `'self'`,
+  the same for a visitor. PageSpeed's mobile performance was 99 (Speed
+  Index 3.7 s): the poster is now a responsive image (600 or 1200 pixels
+  wide) under the recording, ssg's search button no longer paints in a
+  corner before it moves into the bar, and one render-blocking
+  stylesheet, Skeletonic's, unused, is gone. The recording has a
+  captions track saying what happens on screen.
 - `style::wrap`, and so `Style::render` with a width: escape codes after
   trailing spaces that no longer fit (the reset closing a background,
   say) went onto a line of their own, so the background stayed on across

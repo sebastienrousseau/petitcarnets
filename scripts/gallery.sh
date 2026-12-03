@@ -70,7 +70,8 @@ done
 # motion).
 ffmpeg -loglevel error -y -ss 5.6 -i site/assets/demo.mp4 -frames:v 1 "$work/poster.png"
 cwebp -quiet -q 85 "$work/poster.png" -o site/assets/demo-poster.webp
-echo "gallery: site/assets/demo-poster.webp"
+cwebp -quiet -q 82 -resize 600 0 "$work/poster.png" -o site/assets/demo-poster-600.webp
+echo "gallery: site/assets/demo-poster.webp, demo-poster-600.webp"
 
 # The social card (og.png, 1200x630) and the touch icon, rendered by
 # headless Chrome from site/card/og.html and the favicon.

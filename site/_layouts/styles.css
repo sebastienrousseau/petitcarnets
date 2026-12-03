@@ -1,5 +1,7 @@
-/* petitcarnets.com, on the Cipher theme's foundation (Skeletonic CSS,
-   same-origin assets, no inline style). Colour tokens are set for WCAG
+/* petitcarnets.com, on the Cipher theme's foundation (its layout, menu,
+   colour-scheme toggle and policy: same-origin assets, no inline style).
+   One stylesheet: Skeletonic's was dropped, as no rule of it was used and
+   it was one more request before the first paint. Colour tokens are set for WCAG
    2.2 AAA text contrast (7:1, 4.5:1 for large text) on their own
    surfaces in both schemes; the terminal frame is dark in both, as a
    terminal is. */
@@ -143,8 +145,12 @@ img, video, svg { max-width: 100%; height: auto; }
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
   border: 2px solid currentColor;
 }
-/* ssg's search button, docked into the bar by main.js. */
+/* ssg's search button, docked into the bar by main.js. Hidden until it
+   is docked, so it does not first paint in a corner and then move. */
+#ssg-search-btn { visibility: hidden; }
+.no-js #ssg-search-btn { visibility: visible; }
 .topbar-actions #ssg-search-btn {
+  visibility: visible;
   position: static; width: auto; height: 44px; min-height: 44px; padding: 0 0.8rem;
   border-radius: var(--radius-sm); border: 1px solid var(--line);
   background: var(--surface); color: var(--ink-2); box-shadow: none; font: 600 0.9rem var(--font);
@@ -251,6 +257,10 @@ h3 { font-size: 1.2rem; font-weight: 750; letter-spacing: -0.01em; }
 .terminal-bar .title { margin-inline: auto; padding-right: 2.5rem; }
 .terminal-screen { position: relative; aspect-ratio: 1200 / 640; }
 .terminal-screen video, .terminal-screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The poster is a responsive image (a video poster cannot be); the
+   recording lies over it and shows once it plays. */
+.terminal-screen video { position: absolute; inset: 0; opacity: 0; }
+.terminal-screen video.started { opacity: 1; }
 .play-toggle {
   position: absolute; right: 0.75rem; bottom: 0.75rem;
   min-width: 44px; min-height: 44px; padding: 0 0.85rem; border-radius: 8px;
