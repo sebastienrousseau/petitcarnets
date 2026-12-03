@@ -9,11 +9,13 @@ source of the manual; nothing generated is committed.
 
 `publish` runs after ssg: it copies site/assets into the built site
 and writes llms.txt in the llmstxt.org shape (a title, a summary, then
-sections of links), which ssg's own does not follow.
+sections of links), which ssg's own does not follow. It also takes ssg's
+stylesheets and search script off the first paint's critical path.
 
 `check` reads the built site in target/site/public and fails when a
 page lacks the author link, when ssg's accessibility report has an
-issue, or when an internal link points at nothing.
+issue, when an internal link points at nothing, or when a script holds
+back the first paint.
 
 Standard library only.
 """
@@ -197,10 +199,31 @@ def llms_txt():
     return "\n".join(lines) + "\n" + LLMS_TAIL
 
 
+THEME_INIT = re.compile(r"\s*<script\b[^>]*\bsrc=\"/theme-init\.[^\"]+\"[^>]*></script>")
+CSP_SCRIPT = re.compile(r"<script (src=\"/_csp/[^\"]+\.js\")")
+
+
+def unblock(text):
+    """Take ssg's additions off the first paint's critical path. ssg adds
+    its stylesheets at the end of the head, after the blocking theme-init
+    script, so they are fetched one round trip late: theme-init moves to
+    the end of the head, where it still runs before the first paint. Its
+    search script is added without defer, though nothing needs it before
+    the page is interactive. Neither change touches a file SRI covers."""
+    found = THEME_INIT.search(text)
+    if found:
+        text = text[:found.start()] + text[found.end():]
+        text = text.replace("</head>", found.group().strip() + "\n</head>", 1)
+    return CSP_SCRIPT.sub(r"<script defer \1", text)
+
+
 def publish():
     shutil.copytree(ROOT / "site" / "assets", PUBLIC / "assets", dirs_exist_ok=True)
     (PUBLIC / "llms.txt").write_text(llms_txt(), encoding="utf-8")
-    print("site: published assets and llms.txt")
+    for page_file in PUBLIC.rglob("*.html"):
+        text = page_file.read_text(encoding="utf-8")
+        page_file.write_text(unblock(text), encoding="utf-8")
+    print("site: published assets and llms.txt; theme-init last in the head, search deferred")
 
 
 class Links(html.parser.HTMLParser):
@@ -243,6 +266,28 @@ def bad_integrity(text):
     return bad
 
 
+BLOCKING_SCRIPT = re.compile(r"<script\b(?![^>]*\b(?:defer|async|type=))[^>]*\bsrc=\"([^\"]+)\"")
+HEAD_TAG = re.compile(r"<(link|script)\b[^>]*?(?:href|src)=\"([^\"]+)\"")
+
+
+def render_blockers(text):
+    """Scripts that would hold back the first paint: any blocking script
+    except theme-init, and theme-init itself when a stylesheet follows it
+    in the head (the browser then fetches that stylesheet only after the
+    script, one round trip later)."""
+    bad = [u for u in BLOCKING_SCRIPT.findall(text) if "/theme-init." not in u]
+    head = text.split("</head>", 1)[0]
+    tags = [(kind, url) for kind, url in HEAD_TAG.findall(head)
+            if kind == "script" or url.endswith(".css")]
+    seen_init = False
+    for kind, url in tags:
+        if kind == "script" and "/theme-init." in url:
+            seen_init = True
+        elif seen_init and url.endswith(".css"):
+            bad.append(f"{url} (after theme-init)")
+    return bad
+
+
 def check():
     problems = []
     pages = sorted(PUBLIC.rglob("*.html"))
@@ -257,6 +302,7 @@ def check():
             problems.append(f"{rel}: @VERSION@ left unset")
         problems += [f"{rel}: broken link {h}" for h in broken_links(p)]
         problems += [f"{rel}: SRI hash does not match {u}" for u in bad_integrity(text)]
+        problems += [f"{rel}: blocks the first paint: {u}" for u in render_blockers(text)]
     report = json.loads((PUBLIC / "accessibility-report.json").read_text())
     if report.get("total_issues", 1) != 0:
         problems.append(f"accessibility: {report.get('total_issues')} issue(s)")
@@ -264,7 +310,7 @@ def check():
         print("site:", line)
     if problems:
         sys.exit(f"site: {len(problems)} problem(s)")
-    print(f"site: {len(pages)} pages, author link on each, no broken links, SRI hashes match, 0 accessibility issues")
+    print(f"site: {len(pages)} pages, author link on each, no broken links, SRI hashes match, nothing blocks the first paint, 0 accessibility issues")
 
 
 if __name__ == "__main__":
