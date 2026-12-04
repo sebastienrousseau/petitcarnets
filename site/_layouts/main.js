@@ -110,15 +110,32 @@
       paused = !video.paused;
       if (paused) { video.pause(); label(); } else { play(); }
     });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting && !paused) play();
-          else if (!entry.isIntersecting) { video.pause(); label(); }
-        });
-      }, { threshold: 0.35 }).observe(video);
-    } else if (!paused) {
-      play();
+    var watch = function () {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && !paused) play();
+            else if (!entry.isIntersecting) { video.pause(); label(); }
+          });
+        }, { threshold: 0.35 }).observe(video);
+      } else if (!paused) {
+        play();
+      }
+    };
+    /* Playback starts once the page has painted: the poster is already on
+       screen, and a browser that cannot decode the first source holds
+       its first frame while it tries the next (PageSpeed's mobile run
+       painted 1.9 s after its load event). */
+    var painted = false;
+    var start = function () { if (!painted) { painted = true; watch(); } };
+    var types = (window.PerformanceObserver && PerformanceObserver.supportedEntryTypes) || [];
+    if (types.indexOf('paint') >= 0) {
+      new PerformanceObserver(function (list, observer) {
+        if (list.getEntriesByName('first-contentful-paint').length) { observer.disconnect(); start(); }
+      }).observe({ type: 'paint', buffered: true });
+      window.addEventListener('load', function () { setTimeout(start, 3000); });
+    } else {
+      start();
     }
     label();
   }

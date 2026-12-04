@@ -54,6 +54,12 @@ exactly 0.0.1 above the previous one.
   terminal's ink, the footer's column titles are headings, four
   gallery descriptions are under 100 characters, and the "Bubble Tea's
   names" card links ADR 0003 instead of repeating the guide's link.
+- petitcarnets.com on PageSpeed's mobile run: the page loaded in 440 ms
+  but first painted at 2.3 s, after the recording's WebM and then its
+  MP4 had downloaded (a headless Chrome that could not play the first
+  source holding its first frame while it tried the next), so Speed
+  Index stayed at 3.7 s. The recording now starts only once the page
+  has painted; the poster is on screen until then.
 - `style::wrap`, and so `Style::render` with a width: escape codes after
   trailing spaces that no longer fit (the reset closing a background,
   say) went onto a line of their own, so the background stayed on across
