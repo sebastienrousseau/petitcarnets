@@ -43,6 +43,17 @@ exactly 0.0.1 above the previous one.
   corner before it moves into the bar, and one render-blocking
   stylesheet, Skeletonic's, unused, is gone. The recording has a
   captions track saying what happens on screen.
+- petitcarnets.com, measured again once that fix was live: WAVE found
+  one contrast error and nine alerts (AIM score 9.8), and PageSpeed's
+  mobile Speed Index was still 3.7 s. ssg adds its stylesheets to the
+  head after the blocking theme-init script, so the browser fetched
+  them one round trip late, and adds its search script without
+  `defer`; `scripts/site.py publish` now moves theme-init after them
+  and defers the search, and `check` fails a page where a script holds
+  back the first paint. The recording's hidden caption takes the
+  terminal's ink, the footer's column titles are headings, four
+  gallery descriptions are under 100 characters, and the "Bubble Tea's
+  names" card links ADR 0003 instead of repeating the guide's link.
 - `style::wrap`, and so `Style::render` with a width: escape codes after
   trailing spaces that no longer fit (the reset closing a background,
   say) went onto a line of their own, so the background stayed on across

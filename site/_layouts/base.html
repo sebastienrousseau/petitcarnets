@@ -35,7 +35,8 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
     <!-- Blocking on purpose, as in Cipher: it drops no-js and applies a
-         saved colour scheme before the first paint. -->
+         saved colour scheme before the first paint. scripts/site.py
+         publish moves it after the stylesheets ssg adds to the head. -->
     <script src="/theme-init.js"></script>
     {{#block "head"}}{{/block}}
   </head>
@@ -81,11 +82,11 @@
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
-          <p class="footer-name">petitcarnets</p>
+          <h2 class="footer-name">petitcarnets</h2>
           <p>Bubble Tea v2 for Rust: terminal user interfaces in the Elm architecture, with no dependencies.</p>
         </div>
         <nav class="footer-col" aria-label="Learn">
-          <p class="footer-col-title">Learn</p>
+          <h2 class="footer-col-title">Learn</h2>
           <ul>
             <li><a href="/manual/">The manual</a></li>
             <li><a href="/manual/go-to-rust/">From Go to Rust</a></li>
@@ -94,7 +95,7 @@
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Project">
-          <p class="footer-col-title">Project</p>
+          <h2 class="footer-col-title">Project</h2>
           <ul>
             <li><a href="https://github.com/sebastienrousseau/petitcarnets">Source on GitHub</a></li>
             <li><a href="https://crates.io/crates/petitcarnets">crates.io</a></li>
@@ -103,7 +104,7 @@
           </ul>
         </nav>
         <nav class="footer-col" aria-label="Evidence">
-          <p class="footer-col-title">Evidence</p>
+          <h2 class="footer-col-title">Evidence</h2>
           <ul>
             <li><a href="/manual/benchmarks/">Benchmarks</a></li>
             <li><a href="/manual/comparison/">Comparison</a></li>
