@@ -90,8 +90,9 @@ img, video, svg { max-width: 100%; height: auto; }
 
 .topbar {
   position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px);
+  /* Nearly opaque instead of a backdrop blur: a blur over the whole
+     page held PageSpeed's mobile first paint (see the hero). */
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   border-bottom: 1px solid var(--line);
 }
 .topbar-inner {
@@ -198,7 +199,9 @@ h3 { font-size: 1.2rem; font-weight: 750; letter-spacing: -0.01em; }
   background:
     radial-gradient(40% 60% at 25% 40%, color-mix(in srgb, var(--violet) 22%, transparent), transparent 70%),
     radial-gradient(35% 55% at 75% 30%, color-mix(in srgb, var(--amber) 20%, transparent), transparent 70%);
-  filter: blur(10px);
+  /* No filter: the gradients already fade out. On PageSpeed's mobile
+     run the main thread was idle from 0.4 s, yet the first paint came
+     at 2.3 s: rasterising blurred layers at 1.75x on a slow machine. */
 }
 .hero-copy { max-width: 52rem; margin-inline: auto; text-align: center; }
 .pill {
