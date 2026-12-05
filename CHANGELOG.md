@@ -3,6 +3,28 @@
 All notable changes to this project are documented here. Every release is
 exactly 0.0.1 above the previous one.
 
+## [0.0.13] - Unreleased
+
+### Fixed
+
+- petitcarnets.com's sitemap listed no page: ssg 0.0.77 writes
+  `sitemap.xml` empty, because its generator scans the output folder for
+  pages before the build moves them there. `scripts/site.py publish` now
+  writes it, every page but the 404, and `check` fails when one is
+  missing. Found by Ahrefs Site Audit (17 pages not in the sitemap).
+- Four manual pages had one page linking to them (the contents). Every
+  manual page now ends with links to the pages before and after it in
+  reading order, and `check` fails on a page fewer than two link to.
+- Manual titles over 60 characters (ADR 0003 to 0005) drop "manual",
+  then the project name, to fit search results; the contents page's
+  description is no longer too short (92 to 139 characters). `check`
+  holds titles to 60 characters and descriptions to 110 to 160.
+- The home page's structured data: the `SoftwareApplication` item failed
+  Google's rich-result check, which needs ratings or reviews petitcarnets
+  does not have, and is gone. The project is now an `Organization` and
+  `Project` with its logo and its GitHub, crates.io and docs.rs pages,
+  and the licence lists Apache-2.0 beside MIT, as `Cargo.toml` does.
+
 ## [0.0.12] - 2026-12-05
 
 ### Added

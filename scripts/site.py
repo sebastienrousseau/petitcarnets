@@ -9,19 +9,23 @@ source of the manual; nothing generated is committed.
 
 `publish` runs after ssg: it copies site/assets into the built site
 and writes llms.txt in the llmstxt.org shape (a title, a summary, then
-sections of links), which ssg's own does not follow. It also takes ssg's
+sections of links), which ssg's own does not follow, and sitemap.xml,
+which ssg 0.0.77 writes empty. It also takes ssg's
 stylesheets and search script off the first paint's critical path.
 
 `check` reads the built site in target/site/public and fails when a
 page lacks the author link, when ssg's accessibility report has an
-issue, when an internal link points at nothing, or when a script holds
-back the first paint.
+issue, when an internal link points at nothing, when a script holds
+back the first paint, when the sitemap misses a page, when fewer than
+two pages link to a page, or when a title or description has a length
+search results would cut or find too short.
 
 Standard library only.
 """
 
 import base64
 import hashlib
+import html
 import html.parser
 import json
 import re
@@ -91,6 +95,28 @@ def front_matter(text):
     return title.replace("`", ""), plain[:157] + ("..." if len(plain) > 157 else "")
 
 
+def page_title(title):
+    """The page's <title>: the heading and the manual's name, shortened
+    to stay within the 60 characters search results show."""
+    for full in (f"{title}: petitcarnets manual", f"{title}: petitcarnets"):
+        if len(full) <= 60:
+            return full
+    return title
+
+
+def neighbours(doc, titles):
+    """Links to the pages before and after docs/<doc> in reading order,
+    so every page has more than the contents page linking to it."""
+    docs = [d for d, _ in MANUAL]
+    i = docs.index(doc)
+    links = []
+    if i > 0:
+        links.append(f"Previous: [{titles[docs[i - 1]]}]({url_of(docs[i - 1])})")
+    if i + 1 < len(docs):
+        links.append(f"Next: [{titles[docs[i + 1]]}]({url_of(docs[i + 1])})")
+    return "\n\n---\n\n" + " · ".join(links) + "\n"
+
+
 def page(doc):
     """The manual page for docs/<doc>, front matter and all."""
     text = (DOCS / doc).read_text(encoding="utf-8")
@@ -98,7 +124,7 @@ def page(doc):
     title, description = front_matter(text)
     head = (
         "---\n"
-        f'title: "{title}: petitcarnets manual"\n'
+        f'title: "{page_title(title)}"\n'
         f'headline: "{title}"\n'
         f'description: "{description}"\n'
         'layout: "page"\nlanguage: "en-GB"\nauthor: "Sebastien Rousseau"\n'
@@ -115,8 +141,8 @@ def manual_index(titles):
         'title: "The petitcarnets manual"',
         'headline: "The petitcarnets manual"',
         'og_type: "article"',
-        'description: "Guides, design, evidence and policies for petitcarnets, '
-        'rendered from the repository\'s docs."',
+        'description: "Guides from Go and bubbletea-rs, design records, benchmarks, '
+        'comparisons and policies for petitcarnets, each a file of the repository\'s docs."',
         'layout: "page"', 'language: "en-GB"', 'author: "Sebastien Rousseau"',
         "---", "", "# The petitcarnets manual", "",
         "Every page here is a file of the repository's `docs/`, rendered as it is.",
@@ -147,9 +173,10 @@ def assemble():
     missing = [d for d in missing if d not in listed]
     if missing:
         sys.exit("site: docs not in the manual: " + ", ".join(missing))
-    titles = {}
+    titles = {doc: front_matter((DOCS / doc).read_text(encoding="utf-8"))[0] for doc, _ in MANUAL}
     for doc, _ in MANUAL:
-        titles[doc], text = page(doc)
+        _, text = page(doc)
+        text += neighbours(doc, titles)
         dest = CONTENT / url_of(doc).strip("/")
         dest = dest.parent / (dest.name + ".md") if doc != "adr/README.md" else dest / "index.md"
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -220,10 +247,11 @@ def unblock(text):
 def publish():
     shutil.copytree(ROOT / "site" / "assets", PUBLIC / "assets", dirs_exist_ok=True)
     (PUBLIC / "llms.txt").write_text(llms_txt(), encoding="utf-8")
+    (PUBLIC / "sitemap.xml").write_text(sitemap_xml(sorted(PUBLIC.rglob("*.html"))), encoding="utf-8")
     for page_file in PUBLIC.rglob("*.html"):
         text = page_file.read_text(encoding="utf-8")
         page_file.write_text(unblock(text), encoding="utf-8")
-    print("site: published assets and llms.txt; theme-init last in the head, search deferred")
+    print("site: published assets, llms.txt and sitemap.xml; theme-init last in the head, search deferred")
 
 
 class Links(html.parser.HTMLParser):
@@ -288,11 +316,68 @@ def render_blockers(text):
     return bad
 
 
+TITLE = re.compile(r"<title>([^<]*)</title>")
+DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)"')
+
+
+def page_url(page_file):
+    """The address a built page is served at: manual/adr/index.html is
+    https://petitcarnets.com/manual/adr/."""
+    rel = page_file.relative_to(PUBLIC).as_posix()
+    return SITE + "/" + rel[: -len("index.html")]
+
+
+def indexable(page_file):
+    """Pages a search engine should list: every index.html but the 404's."""
+    return page_file.name == "index.html" and page_file.parent.name != "404"
+
+
+def sitemap_xml(pages):
+    """sitemap.xml listing every indexable page, in path order. ssg 0.0.77
+    writes an empty one: its generator scans the output folder for pages
+    before the build moves them there."""
+    urls = "".join(f"  <url><loc>{page_url(p)}</loc></url>\n" for p in pages if indexable(p))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + urls + "</urlset>\n")
+
+
+def head_problems(rel, text):
+    """A title search results would cut (over 60 characters), or a
+    description too short to describe the page (under 110) or that would
+    be cut (over 160)."""
+    problems = []
+    title = TITLE.search(text)
+    if title and len(html.unescape(title.group(1))) > 60:
+        problems.append(f"{rel}: title over 60 characters")
+    desc = DESCRIPTION.search(text)
+    if desc and not 110 <= len(html.unescape(desc.group(1))) <= 160:
+        problems.append(f"{rel}: description of {len(html.unescape(desc.group(1)))} characters, not 110 to 160")
+    return problems
+
+
+def thinly_linked(pages):
+    """Indexable pages that fewer than two other pages link to."""
+    linked_from = {page_url(p): set() for p in pages if indexable(p)}
+    for p in pages:
+        parser = Links()
+        parser.feed(p.read_text(encoding="utf-8"))
+        for href in parser.hrefs:
+            url = SITE + href.split("#")[0] if href.startswith("/") and not href.startswith("//") else ""
+            if url in linked_from and url != page_url(p):
+                linked_from[url].add(p)
+    return sorted(u for u, sources in linked_from.items() if len(sources) < 2)
+
+
 def check():
     problems = []
     pages = sorted(PUBLIC.rglob("*.html"))
     if not pages:
         sys.exit("site: nothing built; run make site")
+    sitemap = (PUBLIC / "sitemap.xml").read_text(encoding="utf-8")
+    problems += [f"sitemap.xml: {page_url(p)} missing" for p in pages
+                 if indexable(p) and f"<loc>{page_url(p)}</loc>" not in sitemap]
+    problems += [f"{u}: linked from fewer than two pages" for u in thinly_linked(pages)]
     for p in pages:
         rel = p.relative_to(PUBLIC)
         text = p.read_text(encoding="utf-8")
@@ -303,6 +388,7 @@ def check():
         problems += [f"{rel}: broken link {h}" for h in broken_links(p)]
         problems += [f"{rel}: SRI hash does not match {u}" for u in bad_integrity(text)]
         problems += [f"{rel}: blocks the first paint: {u}" for u in render_blockers(text)]
+        problems += head_problems(rel, text) if indexable(p) else []
     report = json.loads((PUBLIC / "accessibility-report.json").read_text())
     if report.get("total_issues", 1) != 0:
         problems.append(f"accessibility: {report.get('total_issues')} issue(s)")
@@ -310,7 +396,7 @@ def check():
         print("site:", line)
     if problems:
         sys.exit(f"site: {len(problems)} problem(s)")
-    print(f"site: {len(pages)} pages, author link on each, no broken links, SRI hashes match, nothing blocks the first paint, 0 accessibility issues")
+    print(f"site: {len(pages)} pages, author link on each, no broken links, SRI hashes match, nothing blocks the first paint, every page in the sitemap and linked from two others, titles and descriptions sized, 0 accessibility issues")
 
 
 if __name__ == "__main__":

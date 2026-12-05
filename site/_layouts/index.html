@@ -28,21 +28,23 @@
             "codeRepository": "https://github.com/sebastienrousseau/petitcarnets",
             "programmingLanguage": { "@type": "ComputerLanguage", "name": "Rust" },
             "runtimePlatform": "Rust 1.85 or later",
-            "license": "https://spdx.org/licenses/MIT.html",
+            "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
             "version": "{{version}}",
             "author": { "@id": "https://sebastienrousseau.com/#person" },
             "url": "https://petitcarnets.com/"
           },
           {
-            "@type": "SoftwareApplication",
-            "@id": "https://petitcarnets.com/#crate",
+            "@type": ["Organization", "Project"],
+            "@id": "https://petitcarnets.com/#project",
             "name": "petitcarnets",
-            "applicationCategory": "DeveloperApplication",
-            "operatingSystem": "Linux, macOS, FreeBSD",
-            "softwareVersion": "{{version}}",
-            "downloadUrl": "https://crates.io/crates/petitcarnets",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "author": { "@id": "https://sebastienrousseau.com/#person" }
+            "url": "https://petitcarnets.com/",
+            "logo": "https://petitcarnets.com/assets/apple-touch-icon.png",
+            "founder": { "@id": "https://sebastienrousseau.com/#person" },
+            "sameAs": [
+              "https://github.com/sebastienrousseau/petitcarnets",
+              "https://crates.io/crates/petitcarnets",
+              "https://docs.rs/petitcarnets"
+            ]
           },
           {
             "@type": "FAQPage",
