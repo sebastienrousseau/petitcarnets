@@ -26,9 +26,7 @@ fi
 [[ -f target/site/public/index.html ]] || { echo "lighthouse: run make site first" >&2; exit 1; }
 
 port="${LH_PORT:-8790}"
-# lab/ holds deliberately stripped copies of the home page for PageSpeed
-# (scripts/site.py lab), noindex and unlinked; they are not pages to score.
-urls=$(cd target/site/public && find . -name index.html -not -path './api/*' -not -path './lab/*' | sort |
+urls=$(cd target/site/public && find . -name index.html -not -path './api/*' | sort |
   sed -e 's#^\./##' -e 's#index\.html$##' -e "s#^#\"http://127.0.0.1:${port}/#" -e 's#$#"#' | paste -sd, -)
 
 for preset in mobile desktop; do
