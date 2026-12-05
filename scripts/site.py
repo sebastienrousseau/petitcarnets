@@ -217,13 +217,56 @@ def unblock(text):
     return CSP_SCRIPT.sub(r"<script defer \1", text)
 
 
+# The lab: copies of the home page, each with one thing taken out or put
+# back, so PageSpeed can be pointed at each to find what holds its mobile
+# first paint (the late paint does not reproduce locally). Not linked,
+# not in the sitemap, noindex. Removed once the cause is found.
+LAB_BLUR_CSS = """.topbar {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+.hero::before { filter: blur(10px); }
+"""
+MAIN_CSS = re.compile(r"<link rel=\"stylesheet\" href=\"/styles\.[^>]*>")
+ANY_CSS = re.compile(r"\s*<link rel=\"stylesheet\"[^>]*>")
+ANY_SCRIPT = re.compile(r"\s*<script\b[^>]*\bsrc=[^>]*></script>")
+VIDEO = re.compile(r"<video\b.*?</video>", re.S)
+ROBOTS = re.compile(r"<meta name=\"robots\"[^>]*>")
+
+
+def lab_blur_link():
+    """A link to the blurs this release removed, with its SRI hash."""
+    data = LAB_BLUR_CSS.encode()
+    (PUBLIC / "lab").mkdir(exist_ok=True)
+    (PUBLIC / "lab" / "blur.css").write_bytes(data)
+    digest = base64.b64encode(hashlib.sha384(data).digest()).decode()
+    return (f'<link rel="stylesheet" href="/lab/blur.css" '
+            f'integrity="sha384-{digest}" crossorigin="anonymous">')
+
+
+def lab():
+    home = (PUBLIC / "index.html").read_text(encoding="utf-8")
+    home = ROBOTS.sub('<meta name="robots" content="noindex">', home, 1)
+    blur = lab_blur_link()
+    variants = {
+        "blur": MAIN_CSS.sub(lambda m: m.group() + "\n" + blur, home, 1),
+        "no-video": VIDEO.sub("", home),
+        "no-css": ANY_CSS.sub("", home),
+        "no-js": ANY_SCRIPT.sub("", home),
+    }
+    for name, text in variants.items():
+        (PUBLIC / "lab" / name).mkdir(parents=True, exist_ok=True)
+        (PUBLIC / "lab" / name / "index.html").write_text(text, encoding="utf-8")
+
+
 def publish():
     shutil.copytree(ROOT / "site" / "assets", PUBLIC / "assets", dirs_exist_ok=True)
     (PUBLIC / "llms.txt").write_text(llms_txt(), encoding="utf-8")
     for page_file in PUBLIC.rglob("*.html"):
         text = page_file.read_text(encoding="utf-8")
         page_file.write_text(unblock(text), encoding="utf-8")
-    print("site: published assets and llms.txt; theme-init last in the head, search deferred")
+    lab()
+    print("site: published assets and llms.txt; theme-init last in the head, search deferred; lab built")
 
 
 class Links(html.parser.HTMLParser):
