@@ -64,6 +64,10 @@ exactly 0.0.1 above the previous one.
   blurring what is under it, which looks the same and draws less. The
   recording also starts only once the page has painted, the poster on
   screen until then.
+- petitcarnets.com's last WAVE alert: the note under the side-by-side
+  code linked the guide from Go, the same page as the hero's "Coming
+  from Go?" button with no link between them (a redundant link). The
+  note now points to that button instead.
 - `style::wrap`, and so `Style::render` with a width: escape codes after
   trailing spaces that no longer fit (the reset closing a background,
   say) went onto a line of their own, so the background stayed on across
