@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Builds petitcarnets.com (the product page and the manual rendered
+# from docs/) with ssg, checks it, and deploys it to Cloudflare Workers
+# static assets (worker/wrangler.jsonc): production from main, a
+# workers.dev preview from a pushed feat/** branch. A pull request runs
+# the build, the checks and a dry-run deploy, and deploys nothing.
+
+name: Site
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('site-pr-{0}', github.ref) || format('site-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  WRANGLER_VERSION: "4.168.0"
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-12-02
+        with:
+          toolchain: stable
+      # The latest released ssg (AGENTS.md 1.9); move it up when a newer
+      # one ships. Installed from crates.io with its lockfile, no cache
+      # action added.
+      - name: Install ssg
+        run: cargo install ssg --version 0.0.77 --locked
+      # Assembles the content, builds it, and fails on a page without the
+      # author link, a broken internal link or an accessibility issue.
+      - name: Build and check
+        run: make site
+      # Every page must score 100 for performance, accessibility, best
+      # practices and SEO, mobile and desktop (ADR 0005). The runner has
+      # Node and Chrome; @lhci/cli comes hash-pinned from its lockfile.
+      - name: Lighthouse
+        run: scripts/lighthouse.sh
+      - name: Keep the Lighthouse reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: target/lighthouse
+          retention-days: 14
+      # Workers serves the root 404.html for a missing path (the site
+      # publishes it at 404/index.html); security.txt also goes where RFC
+      # 9116 puts it; CNAME was only for GitHub Pages and is not served.
+      - name: Prepare for Cloudflare Workers
+        working-directory: target/site/public
+        run: |
+          cp 404/index.html 404.html
+          mkdir -p .well-known
+          cp security.txt .well-known/security.txt
+          printf '%s\n' CNAME .assetsignore > .assetsignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: target/site/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  # A separate job, so the Cloudflare secrets are never in the job that
+  # installs ssg and the Lighthouse toolchain.
+  deploy:
+    name: Deploy to Cloudflare Workers
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: target/site/public
+      - name: Dry run (preview and production)
+        if: github.event_name == 'pull_request'
+        working-directory: worker
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=""
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=production
+      - name: Deploy preview (workers.dev)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/')
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=""
+      - name: Deploy production (petitcarnets.com)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=production
