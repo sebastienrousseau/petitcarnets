@@ -34,13 +34,18 @@ added.
 
 ## Consequences
 
-- A CI-only tool: the lockfile holds 309 npm packages (Lighthouse,
+- A CI-only tool: the lockfile holds 297 npm packages (Lighthouse,
   Puppeteer and what they bring). None reaches the crate, its users or
   the site: `cargo tree` still prints one crate (ADR 0001).
 - `ws`, which Lighthouse and Puppeteer use, had a high advisory
   (GHSA-37g9-w4hg-h9qr) in the versions the lockfile named. The
   manifest's `overrides` constrain it to 7.5.14 and 8.23.0 or later, so
   no affected version resolves; `npm audit` finds nothing.
+- `@lhci/cli` asks for `chrome-launcher` ^0.13.4, which brings rimraf 3
+  and glob 7 (GHSA-c6wh-w8c3-cv3g, fixed only in glob 14.0.6, which
+  rimraf 3 cannot load). An `overrides` entry moves it to the
+  `chrome-launcher` 1.x Lighthouse itself uses, which removes rimraf and
+  glob from the tree; `make lighthouse` was run on it.
 - Dependabot watches the lockfile, so an advisory there opens a pull
   request, like any other.
 - The gate was seen to fail: a page given an image without alt text

@@ -18,6 +18,14 @@ exactly 0.0.1 above the previous one.
   is also at `/.well-known/security.txt` (RFC 9116), and `CNAME` is no
   longer served.
 
+### Security
+
+- The Lighthouse CI tool lockfile (`.github/ci-tools/lighthouse`) no
+  longer holds glob 7.2.3 (GHSA-c6wh-w8c3-cv3g): an `overrides` entry
+  moves `@lhci/cli`'s `chrome-launcher` from 0.13.4 to the 1.x line
+  Lighthouse already uses, which drops rimraf 3, glob 7 and ten other
+  packages. Nothing reaches the crate.
+
 ### Fixed
 
 - petitcarnets.com's sitemap listed no page: ssg 0.0.77 writes
