@@ -5,6 +5,19 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.13] - Unreleased
 
+### Changed
+
+- petitcarnets.com is served by Cloudflare Workers static assets
+  (`worker/wrangler.jsonc`) instead of GitHub Pages. The Site workflow
+  (was `pages.yml`) builds and checks the site as before, then deploys
+  production from `main`, a workers.dev preview from a pushed `feat/**`
+  branch, and a dry run on a pull request; the deploy is its own job, so
+  the Cloudflare secrets never sit beside the ssg and Lighthouse
+  toolchains. A missing page, and `/404` itself, now answer 404 with the
+  site's own page (GitHub Pages showed its generic one); `security.txt`
+  is also at `/.well-known/security.txt` (RFC 9116), and `CNAME` is no
+  longer served.
+
 ### Fixed
 
 - petitcarnets.com's sitemap listed no page: ssg 0.0.77 writes

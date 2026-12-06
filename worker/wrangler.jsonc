@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+// Serves petitcarnets.com (the product page and the manual, built by
+// `make site` into target/site/public) from Cloudflare Workers static
+// assets. The top level deploys a preview to workers.dev only; the
+// production environment takes over the apex. The www host keeps a zone
+// redirect rule to the apex.
+{
+  "name": "petitcarnets-site-preview",
+  "compatibility_date": "2026-11-30",
+  "main": "not-found.js",
+  "assets": {
+    "directory": "../target/site/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/404", "/404/"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "petitcarnets-site",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "petitcarnets.com/*", "zone_name": "petitcarnets.com" }
+      ]
+    }
+  }
+}
