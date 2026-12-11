@@ -6,7 +6,7 @@
 # where downloaded, by SHA-256. Approved by the maintainer on 2026-12-02
 # (implementation plan, decision D20). `make linkcheck`, Miri, the
 # sanitizers and coverage stay CI's, as on a laptop.
-FROM rust:1.100.1-bookworm@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86
+FROM rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
 
 ARG TARGETARCH
 ARG NODE_VERSION=24.23.0
