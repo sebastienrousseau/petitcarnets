@@ -25,6 +25,11 @@ exactly 0.0.1 above the previous one.
   moves `@lhci/cli`'s `chrome-launcher` from 0.13.4 to the 1.x line
   Lighthouse already uses, which drops rimraf 3, glob 7 and ten other
   packages. Nothing reaches the crate.
+- The same lockfile moves to `semver` 5.7.3 and 6.3.2
+  (GHSA-rfgr-cjwv-66j6), `ws` 7.5.16 and 8.23.4 (GHSA-rx28-c24h-x234,
+  GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525) and
+  `js-yaml` 3.15.3 (GHSA-2xrw-5p2q-h55j), and the `overrides` keep older
+  versions out.
 
 ### Fixed
 
