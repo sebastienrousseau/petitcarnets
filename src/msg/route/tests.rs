@@ -31,6 +31,10 @@ fn every_runtime_message() -> Vec<Msg<u8>> {
             value: ModeSetting::Set,
         },
         Msg::TerminalVersion("kitty".into()),
+        Msg::UnknownOsc {
+            command: Some(7501),
+            data: "select=4".into(),
+        },
         Msg::ForegroundColor(Rgb::new(1, 2, 3)),
         Msg::BackgroundColor(Rgb::new(4, 5, 6)),
         Msg::CursorColor(Rgb::new(7, 8, 9)),
@@ -72,6 +76,7 @@ fn is_runtime(msg: &Msg<u8>) -> bool {
         | Msg::KeyboardEnhancements(_)
         | Msg::ModeReport { .. }
         | Msg::TerminalVersion(_)
+        | Msg::UnknownOsc { .. }
         | Msg::ForegroundColor(_)
         | Msg::BackgroundColor(_)
         | Msg::CursorColor(_)
@@ -95,7 +100,7 @@ fn every_runtime_message_is_checked_once() {
     assert!(all.iter().all(is_runtime));
     let kinds: std::collections::HashSet<_> = all.iter().map(std::mem::discriminant).collect();
     assert_eq!(kinds.len(), all.len());
-    assert_eq!(all.len(), 29);
+    assert_eq!(all.len(), 30);
 }
 
 #[test]

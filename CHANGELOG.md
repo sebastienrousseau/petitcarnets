@@ -5,6 +5,16 @@ exactly 0.0.1 above the previous one.
 
 ## [0.0.13] - Unreleased
 
+### Added
+
+- `Msg::UnknownOsc { command, data }`: an operating system command (OSC)
+  that petitcarnets does not read itself now reaches the program, as
+  Bubble Tea passes on Ultraviolet's `UnknownOscEvent`. It was read and
+  dropped. A program can so read the answer to a query it sent with
+  `raw`, or a terminal's own messages. Replies petitcarnets reads
+  (colours, clipboard) arrive as before, and a cancelled or unfinished
+  one never arrives.
+
 ### Changed
 
 - petitcarnets.com is served by Cloudflare Workers static assets

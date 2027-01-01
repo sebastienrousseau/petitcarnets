@@ -262,7 +262,8 @@ zero-value legacy flags, no terminfo) and of the scanner in its
   gathers a bracketed paste across reads into one `Paste`, and reads
   what it held as it is after `ESC_TIMEOUT` (50 ms, Go's
   `DefaultEscTimeout`).
-- Unknown sequences are read and dropped, never turned into keys.
+- Unknown sequences are never turned into keys. An unknown OSC goes to the
+  program as `Msg::UnknownOsc`, as in Bubble Tea; the others are dropped.
 
 `Key` is Bubble Tea's struct (text, `KeyMod`, `KeyCode`, shifted and
 base codes, repeat); it prints as Go's `Key.String()`, so `k == "ctrl+c"`

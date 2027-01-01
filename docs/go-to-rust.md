@@ -404,6 +404,7 @@ instead.
 | `.String()` on the three colour messages | not ported: format `rgb.r`, `rgb.g`, `rgb.b` yourself |
 | `CursorPositionMsg{X, Y}` | `tea::Msg::CursorPosition { x, y }` |
 | `TerminalVersionMsg{Name}`, `.String()` | `tea::Msg::TerminalVersion(name)` |
+| `uv.UnknownOscEvent` (Ultraviolet's, passed on as it is) | `tea::Msg::UnknownOsc { command, data }`, already split at the first `;` |
 | `CapabilityMsg{Content}`, `.String()` | `tea::Msg::Capability(content)` |
 | `ClipboardMsg{Content, Selection}` | `tea::Msg::Clipboard { content, selection }` |
 | `ClipboardMsg.Clipboard()` | `u8::from(selection)`; `selection` is a `tea::ClipboardSelection` |
