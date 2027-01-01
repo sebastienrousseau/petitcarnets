@@ -112,6 +112,10 @@ fn replies<M, N>(msg: &Msg<M>) -> Msg<N> {
 /// [`Msg::App`] never reaches here, and is given as a resume.
 fn attributes<M, N>(msg: &Msg<M>) -> Msg<N> {
     match msg {
+        Msg::UnknownOsc { command, data } => Msg::UnknownOsc {
+            command: *command,
+            data: data.clone(),
+        },
         Msg::Clipboard { content, selection } => Msg::Clipboard {
             content: content.clone(),
             selection: *selection,

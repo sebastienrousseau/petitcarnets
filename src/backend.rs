@@ -57,6 +57,13 @@ pub enum Input {
     },
     /// The terminal's name and version.
     TerminalVersion(String),
+    /// An operating system command (OSC) this crate does not read itself.
+    UnknownOsc {
+        /// The number before the first `;`, if there is one.
+        command: Option<u32>,
+        /// What follows it.
+        data: String,
+    },
     /// The terminal's foreground colour.
     ForegroundColor(Rgb),
     /// The terminal's background colour.

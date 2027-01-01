@@ -1,4 +1,5 @@
-//! String sequences: OSC (colour and clipboard replies), DCS (terminal
+//! String sequences: OSC (colour and clipboard replies, and any other,
+//! handed on as it came), DCS (terminal
 //! version, capabilities, tertiary device attributes), and
 //! APC, PM and SOS, which are read and dropped. Go's `parseOsc`,
 //! `parseDcs`, `parseApc` and `parseStTerminated`.
@@ -68,20 +69,24 @@ fn find(b: &[u8], from: usize, set: &[u8]) -> Option<usize> {
     (from..b.len()).find(|&j| set.contains(&b[j]))
 }
 
-/// `OSC cmd ; data` ended by BEL or ST: colour replies; others are read
-/// and dropped.
+/// `OSC cmd ; data` ended by BEL or ST: colour and clipboard replies; any
+/// other goes to the program as [`Input::UnknownOsc`].
 pub(super) fn osc(b: &[u8]) -> (usize, Event) {
     if b.len() == 2 && b[0] == ESC {
         return alt(b);
     }
     let (cmd, i) = osc_command(b, data_start(b, b']'));
-    let (start, i) = if b.get(i) == Some(&b';') {
+    // Without a `;` Go counts the introducer as data; `rest` leaves it out.
+    let (start, rest) = if b.get(i) == Some(&b';') {
         (i + 1, i + 1)
     } else {
         (0, i)
     };
-    match find(b, i, &[BEL, ESC, ST, CAN, SUB]) {
-        Some(end) => osc_end(b, cmd, start, end),
+    match find(b, rest, &[BEL, ESC, ST, CAN, SUB]) {
+        Some(end) => match osc_end(b, cmd, start, end) {
+            (n, Event::Other(_)) => (n, unknown_osc(cmd, &b[rest..end])),
+            known => known,
+        },
         None => (b.len(), Event::Unknown),
     }
 }
@@ -118,9 +123,16 @@ fn osc_event(cmd: i64, data: &[u8]) -> Event {
         11 => colour(Input::BackgroundColor, "BackgroundColorEvent"),
         12 => colour(Input::CursorColor, "CursorColorEvent"),
         52 => Event::Input(clipboard(data)),
-        7501 if data[0] == b'?' => Event::Other("ProgramStatusSupportEvent"),
         _ => Event::Other("UnknownOscEvent"),
     }
+}
+
+/// An OSC for the program to read, with the data after its command.
+fn unknown_osc(cmd: i64, data: &[u8]) -> Event {
+    Event::Input(Input::UnknownOsc {
+        command: u32::try_from(cmd).ok(),
+        data: String::from_utf8_lossy(data).into_owned(),
+    })
 }
 
 /// The part of a DCS before its data.

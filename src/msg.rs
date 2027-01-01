@@ -101,6 +101,47 @@ pub enum Msg<M> {
     /// The terminal's name and version (`XTVERSION`). Bubble Tea's
     /// `tea.TerminalVersionMsg`.
     TerminalVersion(String),
+    /// An operating system command (OSC) from the terminal that this crate
+    /// does not read itself, such as the answer to a query sent with
+    /// [`raw`](crate::raw). Ultraviolet's `UnknownOscEvent`, which Bubble
+    /// Tea passes on as it is.
+    ///
+    /// Whatever can write to the terminal's input can send one, so read
+    /// `data` as you would any input from outside. Bytes that are not UTF-8
+    /// arrive as U+FFFD.
+    ///
+    /// ```
+    /// use petitcarnets as tea;
+    /// use tea::testing::TestProgram;
+    ///
+    /// /// The entry that was chosen in the terminal's own list.
+    /// struct Chosen(Option<String>);
+    ///
+    /// impl tea::Model for Chosen {
+    ///     type Msg = ();
+    ///
+    ///     fn update(&mut self, msg: tea::Msg<()>) -> tea::Cmd<()> {
+    ///         if let tea::Msg::UnknownOsc { command: Some(7501), data } = msg {
+    ///             self.0 = data.strip_prefix("select=").map(String::from);
+    ///         }
+    ///         tea::Cmd::none()
+    ///     }
+    /// #
+    /// #     fn view(&self) -> tea::View {
+    /// #         tea::View::default()
+    /// #     }
+    /// }
+    ///
+    /// let mut test = TestProgram::new(Chosen(None), 20, 1);
+    /// test.bytes("\x1b]7501;select=4\x1b\\");
+    /// assert_eq!(test.model().0.as_deref(), Some("4"));
+    /// ```
+    UnknownOsc {
+        /// The number before the first `;`, if there is one.
+        command: Option<u32>,
+        /// What follows it, without the terminator.
+        data: String,
+    },
     /// The terminal's foreground colour. Bubble Tea's
     /// `tea.ForegroundColorMsg`.
     ForegroundColor(Rgb),

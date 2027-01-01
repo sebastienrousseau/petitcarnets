@@ -108,6 +108,12 @@ fn reply_text(input: &Input) -> String {
             };
             format!("mode dec={dec} mode={n} value={}", u8::from(*value))
         }
+        // Go names the status reply; here both reach the program alike.
+        Input::UnknownOsc {
+            command: Some(7501),
+            data,
+        } if data.starts_with('?') => "other ProgramStatusSupportEvent".into(),
+        Input::UnknownOsc { .. } => "other UnknownOscEvent".into(),
         Input::TerminalVersion(v) => format!("version {}", hex(v.as_bytes())),
         Input::ForegroundColor(c) => colour("fg", *c),
         Input::BackgroundColor(c) => colour("bg", *c),
@@ -197,4 +203,41 @@ fn every_fixture_line_matches_bubble_tea() {
         lines.len(),
         wrong.join("\n")
     );
+}
+
+/// What an OSC that petitcarnets does not read becomes.
+fn unknown_osc(bytes: &[u8]) -> Option<(usize, Option<u32>, String)> {
+    match strings::osc(bytes) {
+        (n, Event::Input(Input::UnknownOsc { command, data })) => Some((n, command, data)),
+        _ => None,
+    }
+}
+
+#[test]
+fn an_unknown_osc_is_handed_on_split_at_the_first_semicolon() {
+    for (bytes, command, data) in [
+        (&b"\x1b]7501;select=4\x1b\\"[..], Some(7501), "select=4"),
+        (b"\x1b]7501;a;b\x07", Some(7501), "a;b"),
+        (b"\x9d99;x\x9c", Some(99), "x"),
+        (b"\x1b]lname\x07", None, "lname"),
+        (b"\x1b]1;\xff\x07", Some(1), "\u{fffd}"),
+        (b"\x1b]104\x07", Some(104), ""),
+        // A number too long for a command is no command.
+        (b"\x1b]4294967296;x\x07", None, "x"),
+    ] {
+        let want = Some((bytes.len(), command, data.to_owned()));
+        assert_eq!(unknown_osc(bytes), want, "{bytes:?}");
+    }
+}
+
+#[test]
+fn a_cancelled_or_unfinished_osc_is_not_handed_on() {
+    for bytes in [
+        &b"\x1b]7501;select=4"[..],
+        b"\x1b]7501;select=4\x18",
+        b"\x1b]7501;select=4\x1bx",
+        b"\x1b]7501;\x07",
+    ] {
+        assert_eq!(unknown_osc(bytes), None, "{bytes:?}");
+    }
 }

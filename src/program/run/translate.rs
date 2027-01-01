@@ -75,6 +75,7 @@ fn colour_item<M>(input: Input) -> Item<M> {
 /// Other replies: clipboard, capabilities, device attributes.
 fn reply_item<M>(input: Input) -> Item<M> {
     let msg = match input {
+        Input::UnknownOsc { command, data } => Msg::UnknownOsc { command, data },
         Input::Clipboard { content, selection } => Msg::Clipboard { content, selection },
         Input::Capability(capability) => Msg::Capability(capability),
         Input::PrimaryDeviceAttributes(attrs) => Msg::PrimaryDeviceAttributes(attrs),
